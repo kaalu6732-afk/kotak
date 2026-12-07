@@ -1,0 +1,3650 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kotak811 &amp; UPI — Mobile Banking Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       SECTION 1: CSS VARIABLES & THEME SYSTEM
+       ========================================================================== */
+    :root {
+      /* Brand Colors */
+      --kotak-red: #ED1C24;
+      --kotak-red-dark: #C81219;
+      --kotak-red-soft: rgba(237, 28, 36, 0.10);
+      --kotak-blue: #003874;
+      --kotak-blue-light: #0A4F9E;
+      --kotak-blue-soft: rgba(0, 56, 116, 0.08);
+
+      /* Semantic Colors */
+      --color-credit: #0F9D58;
+      --color-credit-bg: rgba(15, 157, 88, 0.12);
+      --color-debit: #D93025;
+      --color-debit-bg: rgba(217, 48, 37, 0.10);
+      --color-warning: #E37400;
+      --color-warning-bg: rgba(227, 116, 0, 0.12);
+
+      /* Light Surfaces & Text */
+      --bg-outer: #E4E9F0;
+      --bg-app: #F4F6F9;
+      --bg-card: #FFFFFF;
+      --bg-card-alt: #F8FAFC;
+      --bg-input: #F1F4F8;
+      --text-primary: #111827;
+      --text-secondary: #5B6475;
+      --text-muted: #8A94A6;
+      --border-color: #E6EAF0;
+      --divider: #EEF1F5;
+
+      /* Shadows & Radii */
+      --radius-card: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+      --shadow-card: 0 4px 16px rgba(0, 32, 74, 0.06);
+      --shadow-elevated: 0 12px 32px rgba(0, 32, 74, 0.14);
+      --shadow-phone: 0 28px 70px rgba(0, 24, 56, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.4);
+
+      /* Layout Constants */
+      --phone-w: 390px;
+      --phone-h: 844px;
+      --tab-bar-h: 68px;
+      --status-bar-h: 44px;
+      --tap-min: 44px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Poppins', 'Inter', sans-serif;
+
+      /* Animation */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-outer: #090D14;
+      --bg-app: #0F141D;
+      --bg-card: #18202C;
+      --bg-card-alt: #1E2837;
+      --bg-input: #222C3C;
+      --text-primary: #F3F6FA;
+      --text-secondary: #A8B3C5;
+      --text-muted: #768399;
+      --border-color: #273244;
+      --divider: #222B3A;
+      --kotak-blue: #4C8EE6;
+      --kotak-blue-light: #6BA5F2;
+      --kotak-blue-soft: rgba(76, 142, 230, 0.15);
+      --kotak-red-soft: rgba(237, 28, 36, 0.18);
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28);
+      --shadow-elevated: 0 14px 34px rgba(0, 0, 0, 0.48);
+    }
+
+    /* ==========================================================================
+       SECTION 2: SHELL LAYOUT, PHONE FRAME & NAVIGATION
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-outer);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* Desktop stage around the phone */
+    .stage {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(237, 28, 36, 0.08), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(0, 56, 116, 0.12), transparent 45%),
+        var(--bg-outer);
+      transition: background 0.25s ease;
+    }
+
+    /* Phone device frame on desktop */
+    .phone-frame {
+      position: relative;
+      width: var(--phone-w);
+      height: min(var(--phone-h), calc(100vh - 32px));
+      max-height: var(--phone-h);
+      background: var(--bg-app);
+      border-radius: 44px;
+      box-shadow: var(--shadow-phone);
+      border: 8px solid #161B22;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.25s ease;
+    }
+
+    /* Notch / Dynamic Island */
+    .phone-notch {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 118px;
+      height: 28px;
+      background: #0D1015;
+      border-radius: 20px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 12px;
+      pointer-events: none;
+    }
+    .phone-notch::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2D4A7C, #080B10);
+      border: 1px solid #1E2633;
+    }
+
+    /* Status bar */
+    .status-bar {
+      height: var(--status-bar-h);
+      padding: 10px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: transparent;
+      flex-shrink: 0;
+      z-index: 50;
+      user-select: none;
+    }
+    .status-bar.status-light {
+      color: #FFFFFF;
+    }
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Real phone full-screen override */
+    @media (max-width: 480px) {
+      .stage {
+        padding: 0;
+        background: var(--bg-app);
+      }
+      .phone-frame {
+        width: 100vw;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+      .phone-notch,
+      .status-bar {
+        display: none;
+      }
+    }
+
+    /* Main viewport & screen stack */
+    .app-viewport {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background: var(--bg-app);
+    }
+
+    .screen-layer {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--bg-app);
+      padding-bottom: calc(var(--tab-bar-h) + 24px);
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .screen-layer::-webkit-scrollbar {
+      display: none;
+    }
+    .screen-layer.no-tabbar {
+      padding-bottom: 24px;
+    }
+
+    /* Slide transitions */
+    @keyframes slideInRight {
+      from { opacity: 0.4; transform: translateX(36px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0.4; transform: translateX(-36px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .anim-forward { animation: slideInRight 0.24s var(--ease-out) both; }
+    .anim-back    { animation: slideInLeft 0.24s var(--ease-out) both; }
+    .anim-fade    { animation: fadeSlideUp 0.22s var(--ease-out) both; }
+
+    /* Persistent Bottom Tab Bar */
+    .bottom-tabbar {
+      height: var(--tab-bar-h);
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 4px 6px calc(env(safe-area-inset-bottom, 0px) + 4px);
+      z-index: 40;
+      flex-shrink: 0;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.04);
+    }
+    .bottom-tabbar.hidden {
+      display: none;
+    }
+    .tab-item {
+      min-height: 48px;
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.16s ease, transform 0.12s ease;
+      position: relative;
+      padding: 4px 2px;
+    }
+    .tab-item:active { transform: scale(0.92); }
+    .tab-item.active {
+      color: var(--kotak-red);
+    }
+    .tab-item.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 24px;
+      height: 3px;
+      border-radius: 0 0 3px 3px;
+      background: var(--kotak-red);
+    }
+    .tab-item svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* ==========================================================================
+       SECTION 3: REUSABLE UI COMPONENTS
+       ========================================================================== */
+    .px { padding-left: 16px; padding-right: 16px; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-20 { margin-top: 20px; }
+    .mb-12 { margin-bottom: 12px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; }
+    .flex-center { display: flex; align-items: center; justify-content: center; }
+    .flex-gap-8 { display: flex; align-items: center; gap: 8px; }
+    .flex-gap-12 { display: flex; align-items: center; gap: 12px; }
+
+    /* Wordmark Logo Component */
+    .brand-logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-logo-wrap img {
+      height: 26px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .brand-logo-fallback {
+      display: none;
+      align-items: center;
+    }
+    .brand-logo-wrap.use-fallback img { display: none; }
+    .brand-logo-wrap.use-fallback .brand-logo-fallback { display: inline-flex; }
+
+    /* Subpage Top Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-app);
+      padding: 10px 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid transparent;
+    }
+    .top-bar.scrolled {
+      border-bottom-color: var(--border-color);
+      background: var(--bg-card);
+    }
+    .top-bar-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--kotak-blue);
+      margin: 0;
+      flex: 1;
+    }
+    .icon-btn {
+      width: var(--tap-min);
+      height: var(--tap-min);
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.ghost {
+      background: transparent;
+      box-shadow: none;
+    }
+    .badge-dot {
+      position: absolute;
+      top: 9px;
+      right: 10px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--kotak-red);
+      border: 2px solid var(--bg-card);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-color);
+    }
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 16px 10px;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--kotak-blue);
+      margin: 0;
+    }
+    .link-btn {
+      border: none;
+      background: none;
+      color: var(--kotak-red);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 4px;
+      min-height: 36px;
+    }
+    .link-btn:active { opacity: 0.7; }
+
+    /* Buttons (min 44px tap target, haptic press) */
+    .btn {
+      min-height: 48px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; transform: none; }
+    .btn-block { width: 100%; }
+    .btn-primary {
+      background: var(--kotak-red);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(237, 28, 36, 0.28);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--kotak-red-dark); }
+    .btn-secondary {
+      background: var(--kotak-blue);
+      color: #FFFFFF;
+    }
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-color);
+    }
+    .btn-soft {
+      background: var(--kotak-red-soft);
+      color: var(--kotak-red);
+    }
+    .btn-sm {
+      min-height: 44px;
+      padding: 8px 14px;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Inputs & Validation */
+    .field-group { margin-bottom: 14px; }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .input:focus {
+      border-color: var(--kotak-blue);
+      background: var(--bg-card);
+    }
+    .input.input-error {
+      border-color: var(--color-debit);
+      background: var(--color-debit-bg);
+    }
+    .error-text {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-debit);
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-credit);
+      background: var(--color-credit-bg);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      margin-top: 6px;
+    }
+
+    /* Filter Chips & Segmented Tabs */
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 16px;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      min-height: 38px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:active { transform: scale(0.95); }
+    .chip.active {
+      background: var(--kotak-blue);
+      color: #FFFFFF;
+      border-color: var(--kotak-blue);
+    }
+
+    .seg-tabs {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      background: var(--bg-input);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+    }
+    .seg-tab {
+      min-height: 40px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .seg-tab.active {
+      background: var(--bg-card);
+      color: var(--kotak-blue);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Avatar */
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #FFFFFF;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .avatar-sm { width: 38px; height: 38px; font-size: 13px; }
+    .avatar-lg { width: 56px; height: 56px; font-size: 18px; }
+
+    /* Transaction Row */
+    .tx-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--divider);
+      cursor: pointer;
+      min-height: 60px;
+      transition: opacity 0.12s ease;
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-item:active { opacity: 0.7; }
+    .tx-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .tx-meta { flex: 1; min-width: 0; }
+    .tx-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tx-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .tx-amt {
+      text-align: right;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .amt-credit { color: var(--color-credit); }
+    .amt-debit { color: var(--color-debit); }
+
+    /* Custom Numeric Keypad (MPIN & UPI PIN) */
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 20px 0;
+    }
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--kotak-blue);
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled {
+      background: var(--kotak-red);
+      border-color: var(--kotak-red);
+      transform: scale(1.12);
+    }
+    .pin-dot.error {
+      border-color: var(--color-debit);
+      background: var(--color-debit);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake { animation: shake 0.35s ease; }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+    .key-btn {
+      height: 54px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      transition: transform 0.08s ease, background 0.1s ease;
+    }
+    .key-btn:active {
+      transform: scale(0.93);
+      background: var(--bg-input);
+    }
+    .key-btn.key-action {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--kotak-blue);
+    }
+    .key-btn.key-submit {
+      background: var(--kotak-red);
+      border-color: var(--kotak-red);
+      color: #FFFFFF;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--border-color);
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      transition: transform 0.2s var(--ease-out);
+    }
+    .switch.on { background: var(--kotak-red); }
+    .switch.on::after { transform: translateX(20px); }
+
+    /* Skeleton Loader */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg-input) 25%, var(--border-color) 50%, var(--bg-input) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+      border-radius: 8px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state svg {
+      width: 52px;
+      height: 52px;
+      opacity: 0.55;
+      margin-bottom: 10px;
+    }
+    .empty-state h4 {
+      margin: 0 0 6px;
+      color: var(--text-primary);
+      font-size: 15px;
+    }
+    .empty-state p { margin: 0; font-size: 13px; }
+
+    /* Toast & Bottom Sheet & Modal */
+    .toast-container {
+      position: absolute;
+      bottom: 84px;
+      left: 16px;
+      right: 16px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #161E2E;
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-elevated);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      animation: fadeSlideUp 0.2s var(--ease-out);
+    }
+    .toast.success { border-left: 4px solid var(--color-credit); }
+    .toast.error   { border-left: 4px solid var(--kotak-red); }
+    .toast.info    { border-left: 4px solid #3B82F6; }
+
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 15, 28, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 80;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .bottom-sheet {
+      width: 100%;
+      max-height: 82%;
+      background: var(--bg-card);
+      border-radius: 22px 22px 0 0;
+      padding: 12px 18px 24px;
+      overflow-y: auto;
+      transform: translateY(100%);
+      transition: transform 0.26s var(--ease-out);
+      box-shadow: var(--shadow-elevated);
+    }
+    .sheet-backdrop.open .bottom-sheet {
+      transform: translateY(0);
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border-color);
+      margin: 0 auto 14px;
+    }
+
+    /* Overlay Modals (Splash & Auto-lock) */
+    .fullscreen-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .fullscreen-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       SECTION 4: SCREEN-SPECIFIC STYLES
+       ========================================================================== */
+    /* 1. Splash */
+    #splash-overlay {
+      background: linear-gradient(155deg, #002B5C 0%, #003874 55%, #160A1E 100%);
+      color: #FFFFFF;
+      text-align: center;
+    }
+    @keyframes splashPulse {
+      0% { transform: scale(0.84); opacity: 0; }
+      55% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .splash-badge {
+      background: #FFFFFF;
+      padding: 16px 26px;
+      border-radius: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      animation: splashPulse 0.7s var(--ease-out) both;
+    }
+    .splash-tag {
+      margin-top: 18px;
+      font-size: 13px;
+      letter-spacing: 0.6px;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+
+    /* 2. Home Header & Balance Card */
+    .home-hero {
+      background: linear-gradient(160deg, #002C5C 0%, #003874 75%, #0B4A8F 100%);
+      color: #FFFFFF;
+      padding: 12px 16px 22px;
+      border-radius: 0 0 24px 24px;
+    }
+    .balance-card {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      color: #FFFFFF;
+    }
+    .balance-amount {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      margin: 6px 0 4px;
+    }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px 6px;
+    }
+    .quick-tile {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 2px;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      text-align: center;
+    }
+    .quick-tile:active .quick-icon { transform: scale(0.9); }
+    .quick-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: var(--kotak-blue-soft);
+      color: var(--kotak-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease;
+    }
+    .quick-icon.red {
+      background: var(--kotak-red-soft);
+      color: var(--kotak-red);
+    }
+
+    /* People horizontal row */
+    .people-row {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 4px 16px 6px;
+      scrollbar-width: none;
+    }
+    .people-row::-webkit-scrollbar { display: none; }
+    .person-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 60px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: var(--text-primary);
+      padding: 0;
+    }
+    .person-pill:active { transform: scale(0.94); }
+    .person-pill span {
+      font-size: 11.5px;
+      font-weight: 500;
+      max-width: 62px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Offers Carousel */
+    .carousel {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 2px 16px 6px;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .carousel::-webkit-scrollbar { display: none; }
+    .offer-card {
+      min-width: 245px;
+      scroll-snap-align: start;
+      border-radius: var(--radius-card);
+      padding: 14px 16px;
+      color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 3. Scan & Pay Viewfinder */
+    .scanner-box {
+      position: relative;
+      height: 310px;
+      border-radius: 20px;
+      background: radial-gradient(circle at center, #1F2937 0%, #0B0F17 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .scanner-box.torch-on {
+      background: radial-gradient(circle at center, #464B38 0%, #141923 100%);
+    }
+    .scan-frame {
+      width: 196px;
+      height: 196px;
+      position: relative;
+    }
+    .scan-corner {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-color: var(--kotak-red);
+      border-style: solid;
+      border-width: 0;
+    }
+    .sc-tl { top: 0; left: 0; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 10px; }
+    .sc-tr { top: 0; right: 0; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 10px; }
+    .sc-bl { bottom: 0; left: 0; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 10px; }
+    .sc-br { bottom: 0; right: 0; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 10px; }
+    @keyframes scanLine {
+      0%, 100% { top: 10px; }
+      50% { top: 180px; }
+    }
+    .scan-laser {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--kotak-red), #FF8A8E, var(--kotak-red), transparent);
+      box-shadow: 0 0 10px var(--kotak-red);
+      animation: scanLine 2.2s ease-in-out infinite;
+    }
+
+    /* 4. Amount Screen & Success SVG Check */
+    .amount-hero {
+      text-align: center;
+      padding: 20px 16px;
+    }
+    .amount-input-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 10px 0;
+    }
+    .rupee-prefix {
+      font-family: var(--font-display);
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--kotak-blue);
+    }
+    .amount-big-input {
+      width: 180px;
+      border: none;
+      background: transparent;
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: left;
+      outline: none;
+    }
+    .amount-big-input::placeholder { color: var(--text-muted); }
+
+    @keyframes checkStroke {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      75% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .status-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: popIn 0.45s var(--ease-out) both;
+    }
+    .status-circle.success { background: var(--color-credit-bg); color: var(--color-credit); }
+    .status-circle.failure { background: var(--color-debit-bg); color: var(--color-debit); }
+    .check-path {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: checkStroke 0.45s 0.2s ease forwards;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 4px solid var(--border-color);
+      border-top-color: var(--kotak-red);
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 18px;
+    }
+
+    /* 8. Bank Cards Visual */
+    .bank-card-visual {
+      border-radius: 18px;
+      padding: 20px;
+      color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+      min-height: 186px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 26px rgba(0, 35, 75, 0.25);
+    }
+    .bank-card-credit {
+      background: linear-gradient(135deg, #10243E 0%, #003874 55%, #8A1118 100%);
+    }
+    .bank-card-debit {
+      background: linear-gradient(135deg, #212936 0%, #343F52 60%, #ED1C24 130%);
+    }
+    .bank-card-visual.blocked {
+      filter: grayscale(0.85);
+      opacity: 0.78;
+    }
+
+    /* Range Sliders */
+    input[type="range"].styled-range {
+      width: 100%;
+      accent-color: var(--kotak-red);
+      cursor: pointer;
+    }
+
+    /* Bill category grid */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .cat-tile {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .cat-tile.active {
+      border-color: var(--kotak-red);
+      background: var(--kotak-red-soft);
+      color: var(--kotak-red);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==========================================================================
+     SECTION 5: HTML SHELL & OVERLAYS
+     ========================================================================== -->
+<div class="stage">
+  <div class="phone-frame" id="phone-frame">
+    <!-- Phone Notch -->
+    <div class="phone-notch" aria-hidden="true"></div>
+
+    <!-- Simulated iOS/Android Status Bar -->
+    <div class="status-bar" id="status-bar">
+      <span id="status-clock">09:41</span>
+      <div class="status-icons" aria-hidden="true">
+        <svg width="15" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4" y="5" width="3" height="7" rx="1"/><rect x="8" y="3" width="3" height="9" rx="1"/><rect x="12" y="0" width="3" height="12" rx="1"/></svg>
+        <svg width="15" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>
+        <svg width="22" height="12" viewBox="0 0 26 13" fill="none"><rect x="1" y="1" width="21" height="11" rx="3" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="3" width="15" height="7" rx="1.5" fill="currentColor"/><path d="M23.5 4.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <!-- Main Screen Viewport -->
+    <main class="app-viewport" id="app-viewport">
+      <!-- Active screen is rendered inside #screen-host -->
+      <div id="screen-host" class="screen-layer"></div>
+
+      <!-- Toast Container -->
+      <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+      <!-- Bottom Sheet Container -->
+      <div id="sheet-backdrop" class="sheet-backdrop" role="dialog" aria-modal="true">
+        <div class="bottom-sheet" id="bottom-sheet">
+          <div class="sheet-handle"></div>
+          <div id="sheet-content"></div>
+        </div>
+      </div>
+
+      <!-- Splash Overlay -->
+      <div id="splash-overlay" class="fullscreen-overlay">
+        <div class="splash-badge">
+          <!-- Primary Logo with required id="bank-logo" and inline SVG fallback -->
+          <div class="brand-logo-wrap" id="splash-logo-wrap">
+            <img id="bank-logo" src="kotak-logo.png" alt="kotak"
+                 onerror="this.parentElement.classList.add('use-fallback');" />
+            <span class="brand-logo-fallback" aria-label="kotak">
+              <svg width="128" height="36" viewBox="0 0 140 38" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="16" cy="19" r="14" fill="#ED1C24"/>
+                <path d="M10 19c0-4 6-7 6 0s6 4 6 0" stroke="#FFFFFF" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                <text x="36" y="27" font-family="Poppins, Inter, sans-serif" font-weight="800" font-size="27" letter-spacing="-1" fill="#ED1C24">kotak</text>
+              </svg>
+            </span>
+          </div>
+        </div>
+        <div class="splash-tag">Kotak811 &bull; UPI &bull; Mobile Banking</div>
+      </div>
+
+      <!-- Inactivity Auto-Lock Modal -->
+      <div id="autolock-overlay" class="fullscreen-overlay hidden" style="background: rgba(10, 18, 34, 0.92); color: #fff; text-align:center;">
+        <div style="width:64px;height:64px;border-radius:20px;background:rgba(237,28,36,0.18);color:#ED1C24;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3 style="margin:0 0 8px;font-family:var(--font-display);">Session Locked</h3>
+        <p style="margin:0 0 22px;font-size:13px;color:#CBD5E1;max-width:260px;">
+          For your security, your Kotak demo session locked after inactivity.
+        </p>
+        <button class="btn btn-primary btn-block" style="max-width:240px;" onclick="unlockFromAutoLock()">Unlock with MPIN</button>
+      </div>
+    </main>
+
+    <!-- Persistent Bottom Tab Bar -->
+    <nav class="bottom-tabbar hidden" id="bottom-tabbar" aria-label="Primary Navigation">
+      <button class="tab-item" data-tab="home" onclick="navigate('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+        <span data-i18n="tab_home">Home</span>
+      </button>
+      <button class="tab-item" data-tab="pay" onclick="navigate('pay')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span data-i18n="tab_pay">Pay</span>
+      </button>
+      <button class="tab-item" data-tab="cards" onclick="navigate('cards')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span data-i18n="tab_cards">Cards</span>
+      </button>
+      <button class="tab-item" data-tab="money" onclick="navigate('money')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20V10l7-5 7 5v10M9 20v-5h6v5"/></svg>
+        <span data-i18n="tab_money">Money</span>
+      </button>
+      <button class="tab-item" data-tab="profile" onclick="navigate('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span data-i18n="tab_profile">Profile</span>
+      </button>
+    </nav>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   SECTION 6: MOCK DATA & APPLICATION STATE
+   ========================================================================== */
+const APP_STATE = {
+  isAuthenticated: false,
+  mpin: '1234',
+  language: 'en', // 'en' | 'hi'
+  theme: 'light',
+  balanceVisible: false,
+  dailyLimit: 100000,
+  spentToday: 6250,
+  autoLockSeconds: 90,
+  activeRoute: 'login',
+  historyStack: [],
+  navDirection: 'forward',
+
+  user: {
+    name: 'Aarav Sharma',
+    initials: 'AS',
+    phone: '+91 98204 55192',
+    email: 'aarav.sharma@example.com',
+    crn: 'CRN 48291044',
+    primaryUpi: 'aarav.sharma@kotak',
+    upiIds: ['aarav.sharma@kotak', '9820455192@kotak811', 'aarav811@okkotak'],
+    notifPrefs: {
+      upiAlerts: true,
+      billReminders: true,
+      offers: false,
+      securityAlerts: true
+    }
+  },
+
+  accounts: [
+    {
+      id: 'acc_sav',
+      name: 'Kotak 811 Edge Savings',
+      masked: 'XXXX XXXX 4821',
+      number: '3912004821',
+      ifsc: 'KKBK0000958',
+      branch: 'Bandra Kurla Complex, Mumbai',
+      balance: 84650.75,
+      isPrimary: true
+    },
+    {
+      id: 'acc_salary',
+      name: 'Kotak Privy League Account',
+      masked: 'XXXX XXXX 9104',
+      number: '7741009104',
+      ifsc: 'KKBK0000631',
+      branch: 'Nariman Point, Mumbai',
+      balance: 215400.00,
+      isPrimary: false
+    }
+  ],
+
+  contacts: [
+    { id: 'c1', name: 'Priya Nair', phone: '+91 98192 11402', upi: 'priya.nair@kotak', color: '#003874' },
+    { id: 'c2', name: 'Rohan Mehta', phone: '+91 99201 77831', upi: 'rohan.mehta@okicici', color: '#ED1C24' },
+    { id: 'c3', name: 'Ananya Verma', phone: '+91 97650 33019', upi: 'ananya.v@ybl', color: '#0F9D58' },
+    { id: 'c4', name: 'Kabir Malhotra', phone: '+91 98330 90812', upi: 'kabir.m@kotak', color: '#6D28D9' },
+    { id: 'c5', name: 'Sneha Kulkarni', phone: '+91 98211 45209', upi: 'sneha.k@oksbi', color: '#D97706' },
+    { id: 'c6', name: 'Vikram Joshi', phone: '+91 98922 61044', upi: 'vikramj@kotak', color: '#0284C7' }
+  ],
+
+  transactions: [
+    {
+      id: 'tx_101',
+      title: 'Swiggy Instamart',
+      upi: 'swiggy@icici',
+      type: 'debit',
+      category: 'Sent',
+      amount: 648.00,
+      dateGroup: 'Today',
+      time: 'Today, 07:42 PM',
+      utr: '434291084712',
+      accountId: 'acc_sav',
+      note: 'Groceries & snacks',
+      status: 'SUCCESS',
+      disputed: false
+    },
+    {
+      id: 'tx_102',
+      title: 'Priya Nair',
+      upi: 'priya.nair@kotak',
+      type: 'credit',
+      category: 'Received',
+      amount: 2400.00,
+      dateGroup: 'Today',
+      time: 'Today, 02:15 PM',
+      utr: '434288761209',
+      accountId: 'acc_sav',
+      note: 'Dinner split',
+      status: 'SUCCESS',
+      disputed: false
+    },
+    {
+      id: 'tx_103',
+      title: 'Adani Electricity Mumbai',
+      upi: 'adanielec@billpay',
+      type: 'debit',
+      category: 'Bills',
+      amount: 1890.00,
+      dateGroup: 'Yesterday',
+      time: 'Yesterday, 11:10 AM',
+      utr: '434150223411',
+      accountId: 'acc_sav',
+      note: 'Nov Electricity Bill',
+      status: 'SUCCESS',
+      disputed: false
+    },
+    {
+      id: 'tx_104',
+      title: 'Rohan Mehta',
+      upi: 'rohan.mehta@okicici',
+      type: 'debit',
+      category: 'Sent',
+      amount: 1500.00,
+      dateGroup: 'Yesterday',
+      time: 'Yesterday, 08:30 AM',
+      utr: '434119002388',
+      accountId: 'acc_sav',
+      note: 'Cab share',
+      status: 'SUCCESS',
+      disputed: false
+    },
+    {
+      id: 'tx_105',
+      title: 'TechCorp India Pvt Ltd',
+      upi: 'NEFT Salary Credit',
+      type: 'credit',
+      category: 'Received',
+      amount: 95000.00,
+      dateGroup: '01 Dec 2026',
+      time: '01 Dec, 10:05 AM',
+      utr: 'KKBK000991283',
+      accountId: 'acc_salary',
+      note: 'Monthly Salary',
+      status: 'SUCCESS',
+      disputed: false
+    },
+    {
+      id: 'tx_106',
+      title: 'Jio Prepaid Recharge',
+      upi: 'jio@paytm',
+      type: 'debit',
+      category: 'Bills',
+      amount: 299.00,
+      dateGroup: '29 Nov 2026',
+      time: '29 Nov, 06:18 PM',
+      utr: '433918273645',
+      accountId: 'acc_sav',
+      note: '28 days 2GB/day',
+      status: 'SUCCESS',
+      disputed: false
+    }
+  ],
+
+  requests: [
+    { id: 'req_1', fromName: 'Kabir Malhotra', upi: 'kabir.m@kotak', amount: 850, note: 'Movie tickets', direction: 'incoming', status: 'PENDING', time: '2 hrs ago' },
+    { id: 'req_2', fromName: 'Ananya Verma', upi: 'ananya.v@ybl', amount: 1200, note: 'Birthday gift pool', direction: 'incoming', status: 'PENDING', time: 'Yesterday' },
+    { id: 'req_3', fromName: 'Vikram Joshi', upi: 'vikramj@kotak', amount: 500, note: 'Coffee & lunch', direction: 'outgoing', status: 'PENDING', time: '2 days ago' }
+  ],
+
+  cards: [
+    {
+      id: 'card_cc',
+      kind: 'credit',
+      name: 'Kotak Zen Signature Credit Card',
+      network: 'VISA',
+      masked: '4381  XXXX  XXXX  9042',
+      expiry: '09/29',
+      cvv: '842',
+      blocked: false,
+      creditLimit: 250000,
+      outstanding: 18420,
+      dueDate: '15 Dec 2026',
+      rewardPoints: 14280,
+      limits: { online: 150000, atm: 50000, contactless: 5000 },
+      txs: [
+        { title: 'Amazon India', time: '05 Dec', amount: 4299 },
+        { title: 'IndiGo Airlines', time: '02 Dec', amount: 8650 },
+        { title: 'Blue Tokai Coffee', time: '28 Nov', amount: 680 }
+      ]
+    },
+    {
+      id: 'card_dc',
+      kind: 'debit',
+      name: 'Kotak 811 DreamDifferent Debit Card',
+      network: 'RuPay',
+      masked: '6521  XXXX  XXXX  4821',
+      expiry: '11/30',
+      cvv: '319',
+      blocked: false,
+      creditLimit: 100000,
+      outstanding: 0,
+      dueDate: '',
+      rewardPoints: 2150,
+      limits: { online: 75000, atm: 40000, contactless: 5000 },
+      txs: [
+        { title: 'Metro Rail Tap & Pay', time: '04 Dec', amount: 60 },
+        { title: 'ATM Cash Withdrawal', time: '26 Nov', amount: 3000 }
+      ]
+    }
+  ],
+
+  billers: [
+    { id: 'b1', category: 'Electricity', name: 'Adani Electricity Mumbai', consumerNo: 'CA-100928371', dueAmt: 1940, dueDate: '12 Dec 2026' },
+    { id: 'b2', category: 'Broadband', name: 'Airtel Xstream Fiber', consumerNo: '022-8841290', dueAmt: 1179, dueDate: '14 Dec 2026' },
+    { id: 'b3', category: 'FASTag', name: 'Kotak FASTag MH02', consumerNo: 'MH02FR8821', dueAmt: 500, dueDate: 'Low balance' },
+    { id: 'b4', category: 'Gas', name: 'Mahanagar Gas Limited', consumerNo: 'MGL-449012', dueAmt: 620, dueDate: '18 Dec 2026' }
+  ],
+
+  rechargePlans: [
+    { price: 299, data: '2 GB/day', validity: '28 Days', tag: 'Popular', desc: 'Unlimited Calls + 100 SMS/day' },
+    { price: 666, data: '1.5 GB/day', validity: '84 Days', tag: 'Best Value', desc: 'Unlimited Calls + JioTV / Airtel Xstream' },
+    { price: 899, data: '2 GB/day + 20GB', validity: '90 Days', tag: '5G Unlimited', desc: 'True 5G Unlimited Data + OTT' },
+    { price: 155, data: '2 GB Total', validity: '24 Days', tag: 'Lite', desc: 'Unlimited Voice + 300 SMS' }
+  ],
+
+  fds: [
+    { id: 'fd1', title: 'Regular Fixed Deposit', principal: 100000, rate: 7.4, tenureMonths: 15, maturityDate: 'Mar 2028' }
+  ],
+
+  loans: [
+    { id: 'ln1', title: 'Personal Loan', outstanding: 240000, rate: 10.99, emi: 11240, nextDue: '10 Dec 2026' }
+  ],
+
+  offers: [
+    { title: 'Flat ₹150 Cashback', sub: 'On your first Kotak FASTag recharge of ₹500+', bg: 'linear-gradient(135deg, #ED1C24, #9E0E14)' },
+    { title: 'Zero Fee UPI Lite', sub: 'Instant small-value payments under ₹500', bg: 'linear-gradient(135deg, #003874, #0C5FB8)' },
+    { title: '5% Off Movie Tickets', sub: 'Book via Kotak Zen Credit Card this weekend', bg: 'linear-gradient(135deg, #1E293B, #475569)' }
+  ],
+
+  notifications: [
+    { title: '₹2,400 credited to A/c 4821', sub: 'From Priya Nair via UPI • Today 2:15 PM', unread: true },
+    { title: 'Electricity bill due in 5 days', sub: 'Adani Electricity • ₹1,940 due 12 Dec', unread: true },
+    { title: 'Credit Card statement generated', sub: 'Kotak Zen • ₹18,420 due by 15 Dec', unread: false }
+  ],
+
+  /* Transient state for active flows */
+  flow: {
+    payMode: 'contact', // 'contact' | 'upi' | 'bank'
+    payee: null,        // { name, upi, subtitle, isBank, accountIdForCreditCard? }
+    amount: '',
+    note: '',
+    selectedAccountId: 'acc_sav',
+    simulateFailure: false,
+    lastResult: null,
+    scanTab: 'scan',    // 'scan' | 'myqr'
+    torchOn: false,
+    txFilter: 'All',
+    txSearch: '',
+    selectedCardIdx: 0,
+    billCategory: 'Mobile',
+    mobileNumber: '9820455192',
+    mobileOperator: 'Jio Prepaid',
+    fdAmount: 50000,
+    fdMonths: 12,
+    emiLoanAmt: 300000,
+    emiRate: 10.5,
+    emiMonths: 24
+  }
+};
+
+/* ==========================================================================
+   SECTION 7: UTILITIES, I18N, SVG ICONS & VALIDATORS
+   ========================================================================== */
+const I18N = {
+  en: {
+    tab_home: 'Home', tab_pay: 'Pay', tab_cards: 'Cards', tab_money: 'Money', tab_profile: 'Profile',
+    greeting: 'Welcome back,',
+    tap_balance: 'Tap to view balance',
+    hide_balance: 'Hide balance',
+    quick_actions: 'Quick Actions',
+    people: 'People',
+    recent_tx: 'Recent Transactions',
+    view_all: 'View All',
+    offers: 'Offers & Cashback',
+    settings_title: 'Profile & Settings',
+    demo_note: 'Demo only, not affiliated with Kotak Mahindra Bank'
+  },
+  hi: {
+    tab_home: 'होम', tab_pay: 'पे', tab_cards: 'कार्ड्स', tab_money: 'मनी', tab_profile: 'प्रोफ़ाइल',
+    greeting: 'नमस्ते,',
+    tap_balance: 'बैलेंस देखने के लिए टैप करें',
+    hide_balance: 'बैलेंस छुपाएं',
+    quick_actions: 'त्वरित सेवाएं',
+    people: 'संपर्क',
+    recent_tx: 'हाल के लेन-देन',
+    view_all: 'सभी देखें',
+    offers: 'ऑफ़र और कैशबैक',
+    settings_title: 'प्रोफ़ाइल और सेटिंग्स',
+    demo_note: 'केवल डेमो, कोटक महिंद्रा बैंक से संबद्ध नहीं'
+  }
+};
+
+function t(key) {
+  return (I18N[APP_STATE.language] && I18N[APP_STATE.language][key]) || I18N.en[key] || key;
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatINR(num, showDecimals = true) {
+  const n = Number(num) || 0;
+  return '₹' + n.toLocaleString('en-IN', {
+    minimumFractionDigits: showDecimals ? (n % 1 !== 0 ? 2 : 0) : 0,
+    maximumFractionDigits: 2
+  });
+}
+
+function getInitials(name) {
+  return (name || '?').trim().split(/\s+/).slice(0, 2).map(s => s[0].toUpperCase()).join('');
+}
+
+function getAccount(id) {
+  return APP_STATE.accounts.find(a => a.id === id) || APP_STATE.accounts[0];
+}
+
+function generateUTR() {
+  return '4343' + Math.floor(10000000 + Math.random() * 89999999);
+}
+
+function validateUpiId(upi) {
+  return /^[a-zA-Z0-9._-]{2,}@[a-zA-Z0-9]{2,}$/.test((upi || '').trim());
+}
+
+function validateIFSC(ifsc) {
+  return /^[A-Z]{4}0[A-Z0-9]{6}$/.test((ifsc || '').trim().toUpperCase());
+}
+
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = message;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.2s ease';
+    setTimeout(() => el.remove(), 220);
+  }, 2600);
+}
+
+function openSheet(html) {
+  const backdrop = document.getElementById('sheet-backdrop');
+  document.getElementById('sheet-content').innerHTML = html;
+  backdrop.classList.add('open');
+}
+
+function closeSheet() {
+  document.getElementById('sheet-backdrop').classList.remove('open');
+}
+
+document.getElementById('sheet-backdrop').addEventListener('click', (e) => {
+  if (e.target.id === 'sheet-backdrop') closeSheet();
+});
+
+function renderWordmark(compact = false) {
+  return `
+    <div class="brand-logo-wrap">
+      <img src="kotak-logo.png" alt="kotak" style="height:${compact ? 20 : 24}px;"
+           onerror="this.parentElement.classList.add('use-fallback');" />
+      <span class="brand-logo-fallback">
+        <svg width="${compact ? 84 : 104}" height="${compact ? 24 : 28}" viewBox="0 0 140 38" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="19" r="14" fill="#ED1C24"/>
+          <path d="M10 19c0-4 6-7 6 0s6 4 6 0" stroke="#FFFFFF" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <text x="36" y="27" font-family="Poppins, Inter, sans-serif" font-weight="800" font-size="27" letter-spacing="-1" fill="#ED1C24">kotak</text>
+        </svg>
+      </span>
+    </div>
+  `;
+}
+
+function iconSvg(name, size = 20) {
+  const map = {
+    back: `<path d="M15 18l-6-6 6-6"/>`,
+    qr: `<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z"/>`,
+    bell: `<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>`,
+    user: `<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>`,
+    at: `<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/>`,
+    bank: `<path d="M3 21h18M4 10h16M6 10v8M10 10v8M14 10v8M18 10v8M12 3l9 5H3l9-5z"/>`,
+    phone: `<rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>`,
+    bill: `<path d="M4 2v20l3-2 3 2 3-2 3 2 3-2V2l-3 2-3-2-3 2-3-2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/>`,
+    eye: `<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/>`,
+    more: `<circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/>`,
+    search: `<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>`,
+    request: `<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>`,
+    sun: `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>`,
+    moon: `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`,
+    fingerprint: `<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>`,
+    chevron: `<path d="M9 18l6-6-6-6"/>`,
+    shield: `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>`
+  };
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${map[name] || ''}</svg>`;
+}
+
+/* ==========================================================================
+   SECTION 8: HASH ROUTER & SCREEN TRANSITIONS
+   ========================================================================== */
+const TAB_ROUTES = ['home', 'pay', 'cards', 'money', 'profile'];
+const NO_TABBAR_ROUTES = ['login', 'scan', 'amount', 'pin', 'processing', 'result'];
+
+function navigate(route, replace = false) {
+  if (!APP_STATE.isAuthenticated && route !== 'login') {
+    route = 'login';
+  }
+  if (route !== APP_STATE.activeRoute) {
+    if (!replace && APP_STATE.activeRoute) {
+      APP_STATE.historyStack.push(APP_STATE.activeRoute);
+    }
+    APP_STATE.navDirection = 'forward';
+    APP_STATE.activeRoute = route;
+  }
+  const targetHash = '#/' + route;
+  if (window.location.hash !== targetHash) {
+    window.location.hash = targetHash;
+  } else {
+    renderCurrentRoute();
+  }
+}
+
+function goBack() {
+  APP_STATE.navDirection = 'back';
+  const prev = APP_STATE.historyStack.pop();
+  const target = prev && prev !== APP_STATE.activeRoute ? prev : 'home';
+  APP_STATE.activeRoute = target;
+  window.location.hash = '#/' + target;
+}
+
+window.addEventListener('hashchange', () => {
+  const raw = (window.location.hash || '#/login').replace(/^#\/?/, '') || 'home';
+  const route = APP_STATE.isAuthenticated ? raw : 'login';
+  APP_STATE.activeRoute = route;
+  renderCurrentRoute();
+});
+
+function updateChromeForRoute(route) {
+  const tabbar = document.getElementById('bottom-tabbar');
+  const host = document.getElementById('screen-host');
+  const statusBar = document.getElementById('status-bar');
+
+  const hideTabs = NO_TABBAR_ROUTES.includes(route);
+  tabbar.classList.toggle('hidden', hideTabs);
+  host.classList.toggle('no-tabbar', hideTabs);
+  statusBar.classList.toggle('status-light', route === 'home');
+
+  document.querySelectorAll('.tab-item').forEach(btn => {
+    const tab = btn.dataset.tab;
+    const isActive = tab === route || (tab === 'pay' && ['request', 'bills'].includes(route));
+    btn.classList.toggle('active', isActive);
+    const labelSpan = btn.querySelector('[data-i18n]');
+    if (labelSpan) labelSpan.textContent = t(labelSpan.dataset.i18n);
+  });
+}
+
+function renderCurrentRoute() {
+  const route = APP_STATE.activeRoute;
+  updateChromeForRoute(route);
+  const host = document.getElementById('screen-host');
+  host.classList.remove('anim-forward', 'anim-back', 'anim-fade');
+  void host.offsetWidth; // trigger reflow for slide animation
+  host.classList.add(APP_STATE.navDirection === 'back' ? 'anim-back' : 'anim-forward');
+  host.scrollTop = 0;
+
+  const renderers = {
+    login: renderLoginScreen,
+    home: renderHomeScreen,
+    scan: renderScanScreen,
+    pay: renderPayScreen,
+    amount: renderAmountScreen,
+    pin: renderPinScreen,
+    processing: renderProcessingScreen,
+    result: renderResultScreen,
+    request: renderRequestScreen,
+    bills: renderBillsScreen,
+    history: renderHistoryScreen,
+    cards: renderCardsScreen,
+    money: renderMoneyScreen,
+    profile: renderProfileScreen
+  };
+
+  const fn = renderers[route] || renderHomeScreen;
+  fn(host);
+}
+
+/* ==========================================================================
+   SECTION 9: SCREEN RENDERERS (SCREENS 1–10)
+   ========================================================================== */
+
+/* --- SCREEN 1: LOGIN (MPIN + BIOMETRIC) --- */
+let enteredMpin = '';
+function renderLoginScreen(host) {
+  host.innerHTML = `
+    <div style="padding: 28px 20px 20px; display:flex; flex-direction:column; min-height:100%; justify-content:space-between;">
+      <div style="text-align:center;">
+        <div style="display:flex; justify-content:center; margin-bottom:14px;">
+          ${renderWordmark(false)}
+        </div>
+        <h2 style="margin:6px 0 4px; font-family:var(--font-display); font-size:20px; color:var(--kotak-blue);">
+          Namaste, ${escapeHtml(APP_STATE.user.name.split(' ')[0])}
+        </h2>
+        <p style="margin:0; font-size:13px; color:var(--text-secondary);">
+          Enter your 4-digit MPIN to access banking
+        </p>
+        <div style="margin-top:8px; display:inline-block; padding:4px 12px; border-radius:999px; background:var(--kotak-blue-soft); color:var(--kotak-blue); font-size:11.5px; font-weight:600;">
+          Demo MPIN: ${escapeHtml(APP_STATE.mpin)}
+        </div>
+
+        <div class="pin-dots" id="login-dots">
+          ${[0,1,2,3].map(i => `<div class="pin-dot ${i < enteredMpin.length ? 'filled' : ''}"></div>`).join('')}
+        </div>
+        <div id="mpin-error" style="min-height:18px; font-size:12px; color:var(--color-debit); font-weight:600;"></div>
+      </div>
+
+      <div>
+        <div class="keypad">
+          ${[1,2,3,4,5,6,7,8,9].map(n => `<button class="key-btn" onclick="pressMpinKey('${n}')">${n}</button>`).join('')}
+          <button class="key-btn key-action" onclick="showForgotMpin()">Forgot?</button>
+          <button class="key-btn" onclick="pressMpinKey('0')">0</button>
+          <button class="key-btn key-action" onclick="pressMpinKey('del')">⌫</button>
+        </div>
+
+        <div class="mt-16" style="display:flex; flex-direction:column; gap:8px; align-items:center;">
+          <button class="btn btn-outline btn-block" style="max-width:300px;" onclick="mockBiometricLogin()">
+            <span style="color:var(--kotak-red); display:inline-flex;">${iconSvg('fingerprint', 20)}</span>
+            Use Fingerprint / Biometric
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function pressMpinKey(val) {
+  if (val === 'del') {
+    enteredMpin = enteredMpin.slice(0, -1);
+  } else if (enteredMpin.length < 4) {
+    enteredMpin += val;
+  }
+  const dots = document.querySelectorAll('#login-dots .pin-dot');
+  dots.forEach((d, idx) => d.classList.toggle('filled', idx < enteredMpin.length));
+
+  if (enteredMpin.length === 4) {
+    if (enteredMpin === APP_STATE.mpin) {
+      enteredMpin = '';
+      APP_STATE.isAuthenticated = true;
+      APP_STATE.historyStack = [];
+      resetInactivityTimer();
+      showToast('Welcome back, ' + APP_STATE.user.name.split(' ')[0], 'success');
+      navigate('home', true);
+    } else {
+      const wrap = document.getElementById('login-dots');
+      wrap.classList.add('shake');
+      dots.forEach(d => d.classList.add('error'));
+      document.getElementById('mpin-error').textContent = 'Incorrect MPIN. Try ' + APP_STATE.mpin;
+      setTimeout(() => {
+        enteredMpin = '';
+        wrap.classList.remove('shake');
+        dots.forEach(d => d.classList.remove('filled', 'error'));
+      }, 480);
+    }
+  }
+}
+
+function mockBiometricLogin() {
+  openSheet(`
+    <div style="text-align:center; padding: 12px 6px;">
+      <div style="width:68px;height:68px;border-radius:50%;background:var(--kotak-red-soft);color:var(--kotak-red);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+        ${iconSvg('fingerprint', 36)}
+      </div>
+      <h3 style="margin:0 0 6px; color:var(--kotak-blue);">Biometric Authentication</h3>
+      <p style="margin:0 0 18px; font-size:13px; color:var(--text-secondary);">Verifying fingerprint sensor (Demo)...</p>
+      <div class="spinner" style="width:34px;height:34px;border-width:3px;"></div>
+    </div>
+  `);
+  setTimeout(() => {
+    closeSheet();
+    enteredMpin = '';
+    APP_STATE.isAuthenticated = true;
+    APP_STATE.historyStack = [];
+    resetInactivityTimer();
+    showToast('Authenticated with Biometrics', 'success');
+    navigate('home', true);
+  }, 850);
+}
+
+function showForgotMpin() {
+  openSheet(`
+    <h3 style="margin:0 0 8px; color:var(--kotak-blue);">Reset MPIN (Demo)</h3>
+    <p style="margin:0 0 14px; font-size:13px; color:var(--text-secondary);">
+      Verify your Debit Card last 4 digits or reset directly to a new 4-digit MPIN for this demo.
+    </p>
+    <div class="field-group">
+      <label class="field-label">New 4-Digit MPIN</label>
+      <input class="input" id="reset-mpin-inp" maxlength="4" inputmode="numeric" placeholder="e.g. 5678" />
+    </div>
+    <button class="btn btn-primary btn-block" onclick="confirmResetMpin()">Set New MPIN</button>
+  `);
+}
+
+function confirmResetMpin() {
+  const val = (document.getElementById('reset-mpin-inp').value || '').trim();
+  if (!/^\d{4}$/.test(val)) {
+    showToast('Enter a valid 4-digit numeric MPIN', 'error');
+    return;
+  }
+  APP_STATE.mpin = val;
+  enteredMpin = '';
+  closeSheet();
+  showToast('MPIN updated to ' + val, 'success');
+  renderCurrentRoute();
+}
+
+/* --- SCREEN 2: HOME --- */
+function renderHomeScreen(host) {
+  const primaryAcc = APP_STATE.accounts[0];
+  const recentTxs = APP_STATE.transactions.slice(0, 4);
+
+  host.innerHTML = `
+    <div class="home-hero">
+      <div class="flex-between">
+        <div class="flex-gap-12">
+          <button onclick="navigate('profile')" class="avatar" style="background:var(--kotak-red); border:2px solid rgba(255,255,255,0.45); cursor:pointer;">
+            ${APP_STATE.user.initials}
+          </button>
+          <div>
+            <div style="font-size:12px; opacity:0.82;">${t('greeting')}</div>
+            <div style="font-family:var(--font-display); font-size:16px; font-weight:700;">${escapeHtml(APP_STATE.user.name)}</div>
+          </div>
+        </div>
+        <div class="flex-gap-8">
+          <button class="icon-btn" style="background:rgba(255,255,255,0.14); color:#fff; box-shadow:none;" onclick="toggleTheme()" aria-label="Toggle theme">
+            ${iconSvg(APP_STATE.theme === 'dark' ? 'sun' : 'moon', 18)}
+          </button>
+          <button class="icon-btn" style="background:rgba(255,255,255,0.14); color:#fff; box-shadow:none;" onclick="openNotificationsSheet()" aria-label="Notifications">
+            ${iconSvg('bell', 18)}
+            <span class="badge-dot"></span>
+          </button>
+          <button class="icon-btn" style="background:rgba(255,255,255,0.14); color:#fff; box-shadow:none;" onclick="navigate('scan')" aria-label="Scan QR">
+            ${iconSvg('qr', 18)}
+          </button>
+        </div>
+      </div>
+
+      <div class="balance-card" onclick="toggleHomeBalance()" style="cursor:pointer;">
+        <div class="flex-between">
+          <span style="font-size:12px; opacity:0.86; font-weight:500;">${escapeHtml(primaryAcc.name)} &bull; ${primaryAcc.masked}</span>
+          <span style="font-size:11px; background:rgba(255,255,255,0.18); padding:3px 9px; border-radius:999px; font-weight:600;">
+            UPI: ${escapeHtml(APP_STATE.user.primaryUpi)}
+          </span>
+        </div>
+        <div class="balance-amount" id="home-balance-val">
+          ${APP_STATE.balanceVisible ? formatINR(primaryAcc.balance) : '₹ ••••••'}
+        </div>
+        <div class="flex-between" style="font-size:12px; opacity:0.9;">
+          <span class="flex-gap-8">${iconSvg('eye', 15)} ${APP_STATE.balanceVisible ? t('hide_balance') : t('tap_balance')}</span>
+          <span style="font-weight:600; color:#93C5FD;" onclick="event.stopPropagation(); navigate('money')">All Accounts &rsaquo;</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions Grid -->
+    <div class="section-title-row">
+      <h3 class="section-title">${t('quick_actions')}</h3>
+      <button class="link-btn" onclick="navigate('request')">Request Money</button>
+    </div>
+    <div class="px">
+      <div class="card" style="padding:12px 8px;">
+        <div class="quick-grid">
+          <button class="quick-tile" onclick="navigate('scan')">
+            <div class="quick-icon red">${iconSvg('qr', 22)}</div>
+            <span>Scan &amp; Pay</span>
+          </button>
+          <button class="quick-tile" onclick="startPayMode('contact')">
+            <div class="quick-icon">${iconSvg('user', 22)}</div>
+            <span>Pay to Contact</span>
+          </button>
+          <button class="quick-tile" onclick="startPayMode('upi')">
+            <div class="quick-icon">${iconSvg('at', 22)}</div>
+            <span>Pay to UPI ID</span>
+          </button>
+          <button class="quick-tile" onclick="startPayMode('bank')">
+            <div class="quick-icon">${iconSvg('bank', 22)}</div>
+            <span>Bank Transfer</span>
+          </button>
+          <button class="quick-tile" onclick="openBillsCategory('Mobile')">
+            <div class="quick-icon">${iconSvg('phone', 22)}</div>
+            <span>Mobile Recharge</span>
+          </button>
+          <button class="quick-tile" onclick="openBillsCategory('Electricity')">
+            <div class="quick-icon">${iconSvg('bill', 22)}</div>
+            <span>Bill Pay</span>
+          </button>
+          <button class="quick-tile" onclick="checkBalanceSkeleton()">
+            <div class="quick-icon">${iconSvg('eye', 22)}</div>
+            <span>Check Balance</span>
+          </button>
+          <button class="quick-tile" onclick="openMoreActionsSheet()">
+            <div class="quick-icon">${iconSvg('more', 22)}</div>
+            <span>More</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- People Row -->
+    <div class="section-title-row">
+      <h3 class="section-title">${t('people')}</h3>
+      <button class="link-btn" onclick="startPayMode('contact')">See All</button>
+    </div>
+    <div class="people-row">
+      ${APP_STATE.contacts.map(c => `
+        <button class="person-pill" onclick="selectPayeeAndGo('${c.id}')">
+          <div class="avatar" style="background:${c.color};">${getInitials(c.name)}</div>
+          <span>${escapeHtml(c.name.split(' ')[0])}</span>
+        </button>
+      `).join('')}
+    </div>
+
+    <!-- Rewards Banner -->
+    <div class="px mt-12">
+      <div class="card" onclick="navigate('cards')" style="cursor:pointer; background:linear-gradient(120deg, #FFF5F5 0%, #FFE4E6 100%); border-color:#FECDD3; color:#881337; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+        <div>
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--kotak-red);">Kotak Rewards</div>
+          <div style="font-size:14px; font-weight:700; margin-top:2px;">16,430 Reward Points Available</div>
+          <div style="font-size:12px; opacity:0.85;">Redeem for vouchers or card statement credit</div>
+        </div>
+        <button class="btn btn-primary btn-sm" style="flex-shrink:0;">Claim</button>
+      </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="section-title-row">
+      <h3 class="section-title">${t('recent_tx')}</h3>
+      <button class="link-btn" onclick="navigate('history')">${t('view_all')}</button>
+    </div>
+    <div class="px">
+      <div class="card" style="padding:4px 16px;">
+        ${recentTxs.map(tx => renderTxRowHtml(tx)).join('')}
+      </div>
+    </div>
+
+    <!-- Offers Carousel -->
+    <div class="section-title-row">
+      <h3 class="section-title">${t('offers')}</h3>
+    </div>
+    <div class="carousel">
+      ${APP_STATE.offers.map(o => `
+        <div class="offer-card" style="background:${o.bg};">
+          <div style="font-size:15px; font-weight:700;">${escapeHtml(o.title)}</div>
+          <div style="font-size:12px; opacity:0.9; margin-top:4px; line-height:1.35;">${escapeHtml(o.sub)}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function toggleHomeBalance() {
+  APP_STATE.balanceVisible = !APP_STATE.balanceVisible;
+  renderHomeScreen(document.getElementById('screen-host'));
+}
+
+function checkBalanceSkeleton() {
+  openSheet(`
+    <h3 style="margin:0 0 12px; color:var(--kotak-blue);">Fetching Account Balances...</h3>
+    <div class="skeleton" style="height:56px; margin-bottom:10px;"></div>
+    <div class="skeleton" style="height:56px;"></div>
+  `);
+  setTimeout(() => {
+    openSheet(`
+      <h3 style="margin:0 0 14px; color:var(--kotak-blue);">Available Balances</h3>
+      ${APP_STATE.accounts.map(a => `
+        <div class="card mb-12" style="padding:14px;">
+          <div style="font-size:12px; color:var(--text-secondary);">${escapeHtml(a.name)}</div>
+          <div style="font-size:11px; color:var(--text-muted); margin:2px 0 6px;">${a.masked} &bull; ${a.ifsc}</div>
+          <div style="font-size:22px; font-weight:700; color:var(--kotak-blue);">${formatINR(a.balance)}</div>
+        </div>
+      `).join('')}
+      <button class="btn btn-primary btn-block" onclick="closeSheet()">Done</button>
+    `);
+  }, 450);
+}
+
+function openNotificationsSheet() {
+  openSheet(`
+    <div class="flex-between mb-12">
+      <h3 style="margin:0; color:var(--kotak-blue);">Notifications</h3>
+      <button class="link-btn" onclick="markNotificationsRead()">Mark all read</button>
+    </div>
+    ${APP_STATE.notifications.map(n => `
+      <div style="padding:10px 0; border-bottom:1px solid var(--divider); display:flex; gap:10px; align-items:flex-start;">
+        <span style="width:8px;height:8px;border-radius:50%;margin-top:6px;background:${n.unread ? 'var(--kotak-red)' : 'var(--border-color)'};flex-shrink:0;"></span>
+        <div>
+          <div style="font-size:13.5px; font-weight:600;">${escapeHtml(n.title)}</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeHtml(n.sub)}</div>
+        </div>
+      </div>
+    `).join('')}
+  `);
+}
+
+function markNotificationsRead() {
+  APP_STATE.notifications.forEach(n => n.unread = false);
+  closeSheet();
+  showToast('All notifications marked as read', 'info');
+}
+
+function openMoreActionsSheet() {
+  openSheet(`
+    <h3 style="margin:0 0 14px; color:var(--kotak-blue);">All Services</h3>
+    <div class="quick-grid">
+      <button class="quick-tile" onclick="closeSheet(); navigate('request')">
+        <div class="quick-icon">${iconSvg('request', 20)}</div><span>Request Money</span>
+      </button>
+      <button class="quick-tile" onclick="closeSheet(); navigate('history')">
+        <div class="quick-icon">${iconSvg('bill', 20)}</div><span>History</span>
+      </button>
+      <button class="quick-tile" onclick="closeSheet(); openBillsCategory('FASTag')">
+        <div class="quick-icon">${iconSvg('bank', 20)}</div><span>FASTag</span>
+      </button>
+      <button class="quick-tile" onclick="closeSheet(); navigate('money')">
+        <div class="quick-icon">${iconSvg('shield', 20)}</div><span>FD / Loans</span>
+      </button>
+    </div>
+  `);
+}
+
+/* --- SCREEN 3: SCAN & PAY --- */
+function generateMockQrSvg() {
+  let cells = '';
+  const size = 15;
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const inTL = r < 4 && c < 4;
+      const inTR = r < 4 && c >= size - 4;
+      const inBL = r >= size - 4 && c < 4;
+      const fill = (inTL || inTR || inBL)
+        ? ((r === 0 || r === 3 || c === 0 || c === 3 || r === size - 1 || r === size - 4 || c === size - 1 || c === size - 4 || (r % 3 === 1 && c % 3 === 1)) ? '#111827' : '')
+        : (((r * 7 + c * 13) % 3 === 0 || (r + c) % 5 === 0) ? '#111827' : '');
+      if (fill) {
+        cells += `<rect x="${c * 10 + 10}" y="${r * 10 + 10}" width="8.5" height="8.5" rx="1.5" fill="#111827"/>`;
+      }
+    }
+  }
+  return `<svg width="170" height="170" viewBox="0 0 170 170" style="background:#fff; border-radius:12px; padding:6px;">${cells}</svg>`;
+}
+
+function renderScanScreen(host) {
+  const isScan = APP_STATE.flow.scanTab === 'scan';
+  host.innerHTML = `
+    <div class="top-bar">
+      <button class="icon-btn" onclick="goBack()" aria-label="Back">${iconSvg('back', 20)}</button>
+      <h2 class="top-bar-title">Scan &amp; Pay</h2>
+      <div style="width:44px;"></div>
+    </div>
+
+    <div class="px">
+      <div class="seg-tabs mb-12">
+        <button class="seg-tab ${isScan ? 'active' : ''}" onclick="APP_STATE.flow.scanTab='scan'; renderCurrentRoute()">Scan Any QR</button>
+        <button class="seg-tab ${!isScan ? 'active' : ''}" onclick="APP_STATE.flow.scanTab='myqr'; renderCurrentRoute()">My QR Code</button>
+      </div>
+
+      ${isScan ? `
+        <div class="scanner-box ${APP_STATE.flow.torchOn ? 'torch-on' : ''}">
+          <div class="scan-frame">
+            <div class="scan-corner sc-tl"></div>
+            <div class="scan-corner sc-tr"></div>
+            <div class="scan-corner sc-bl"></div>
+            <div class="scan-corner sc-br"></div>
+            <div class="scan-laser"></div>
+          </div>
+          <div style="position:absolute; bottom:14px; color:#E2E8F0; font-size:12px; font-weight:500;">
+            Align BharatQR / UPI QR inside frame
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;" class="mt-16">
+          <button class="btn btn-outline" onclick="APP_STATE.flow.torchOn=!APP_STATE.flow.torchOn; renderCurrentRoute()">
+            ${APP_STATE.flow.torchOn ? 'Flashlight: ON' : 'Flashlight: OFF'}
+          </button>
+          <button class="btn btn-outline" onclick="simulateQrScan('Starbucks Coffee India', 'starbucks@hdfcbank')">
+            Upload QR from Gallery
+          </button>
+        </div>
+
+        <div class="card mt-16">
+          <div style="font-size:13px; font-weight:700; color:var(--kotak-blue); margin-bottom:8px;">Quick Demo QR Targets</div>
+          <p style="margin:0 0 12px; font-size:12px; color:var(--text-secondary);">Tap below to simulate scanning a merchant QR code:</p>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="btn btn-primary" onclick="simulateQrScan('Blue Tokai Roasters', 'bluetokai@kotak')">Simulate Merchant QR Scan</button>
+            <button class="btn btn-soft" onclick="simulateQrScan('Priya Nair', 'priya.nair@kotak')">Simulate Friend QR Scan</button>
+          </div>
+        </div>
+      ` : `
+        <div class="card" style="text-align:center; padding:24px 18px;">
+          <div style="font-weight:700; font-size:16px; color:var(--kotak-blue);">${escapeHtml(APP_STATE.user.name)}</div>
+          <div style="font-size:12.5px; color:var(--text-secondary); margin:4px 0 16px;">${escapeHtml(APP_STATE.user.primaryUpi)}</div>
+          <div style="display:inline-block; padding:12px; background:#FFFFFF; border:1px solid var(--border-color); border-radius:16px; box-shadow:var(--shadow-card);">
+            ${generateMockQrSvg()}
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:12px;">
+            Linked to ${escapeHtml(APP_STATE.accounts[0].name)} (${APP_STATE.accounts[0].masked})
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px;">
+            <button class="btn btn-outline" onclick="showToast('UPI ID copied: ${escapeHtml(APP_STATE.user.primaryUpi)}', 'success')">Copy UPI ID</button>
+            <button class="btn btn-primary" onclick="showToast('QR code ready to share', 'info')">Share My QR</button>
+          </div>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function simulateQrScan(name, upi) {
+  showToast('QR Detected: ' + name, 'success');
+  APP_STATE.flow.payee = { name, upi, subtitle: upi, isBank: false };
+  APP_STATE.flow.amount = '';
+  APP_STATE.flow.note = '';
+  navigate('amount');
+}
+
+/* --- SCREEN 4A: PAY (CONTACT / UPI ID / BANK ACCOUNT) --- */
+function startPayMode(mode) {
+  APP_STATE.flow.payMode = mode;
+  navigate('pay');
+}
+
+function selectPayeeAndGo(contactId) {
+  const c = APP_STATE.contacts.find(x => x.id === contactId);
+  if (!c) return;
+  APP_STATE.flow.payee = { name: c.name, upi: c.upi, subtitle: c.phone + ' • ' + c.upi, isBank: false };
+  APP_STATE.flow.amount = '';
+  APP_STATE.flow.note = '';
+  navigate('amount');
+}
+
+let paySearchQuery = '';
+let verifiedUpiName = '';
+
+function renderPayScreen(host) {
+  const mode = APP_STATE.flow.payMode;
+  const filteredContacts = APP_STATE.contacts.filter(c =>
+    c.name.toLowerCase().includes(paySearchQuery.toLowerCase()) ||
+    c.phone.includes(paySearchQuery) ||
+    c.upi.toLowerCase().includes(paySearchQuery.toLowerCase())
+  );
+
+  host.innerHTML = `
+    <div class="top-bar">
+      <button class="icon-btn" onclick="goBack()" aria-label="Back">${iconSvg('back', 20)}</button>
+      <h2 class="top-bar-title">Send Money</h2>
+      <button class="icon-btn" onclick="navigate('scan')" aria-label="Scan QR">${iconSvg('qr', 18)}</button>
+    </div>
+
+    <div class="px">
+      <div class="seg-tabs mb-12">
+        <button class="seg-tab ${mode === 'contact' ? 'active' : ''}" onclick="APP_STATE.flow.payMode='contact'; renderCurrentRoute()">Contact</button>
+        <button class="seg-tab ${mode === 'upi' ? 'active' : ''}" onclick="APP_STATE.flow.payMode='upi'; renderCurrentRoute()">UPI ID</button>
+        <button class="seg-tab ${mode === 'bank' ? 'active' : ''}" onclick="APP_STATE.flow.payMode='bank'; renderCurrentRoute()">Bank A/c</button>
+      </div>
+
+      ${mode === 'contact' ? `
+        <div class="field-group">
+          <input class="input" id="contact-search-inp" placeholder="Search name, phone or UPI ID..."
+                 value="${escapeHtml(paySearchQuery)}" oninput="paySearchQuery=this.value; renderPayContactList()" />
+        </div>
+        <div class="card" style="padding:6px 14px;" id="pay-contact-list">
+          ${renderPayContactListHtml(filteredContacts)}
+        </div>
+      ` : ''}
+
+      ${mode === 'upi' ? `
+        <div class="card">
+          <div class="field-group">
+            <label class="field-label">Enter Recipient UPI ID</label>
+            <input class="input" id="upi-id-inp" placeholder="e.g. rohan.mehta@okicici" />
+            <div id="upi-verify-status"></div>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-outline" style="flex:1;" onclick="verifyEnteredUpi()">Verify Name</button>
+            <button class="btn btn-primary" style="flex:1;" onclick="proceedWithUpi()">Proceed</button>
+          </div>
+        </div>
+      ` : ''}
+
+      ${mode === 'bank' ? `
+        <div class="card">
+          <div class="field-group">
+            <label class="field-label">Account Number</label>
+            <input class="input" id="bank-acc-inp" inputmode="numeric" placeholder="Enter 9–18 digit account number" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">IFSC Code</label>
+            <input class="input" id="bank-ifsc-inp" placeholder="e.g. KKBK0000958" style="text-transform:uppercase;" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Beneficiary Name</label>
+            <input class="input" id="bank-name-inp" placeholder="Account holder name" />
+          </div>
+          <div id="bank-form-err"></div>
+          <button class="btn btn-primary btn-block" onclick="proceedWithBank()">Continue to Pay</button>
+        </div>
+      ` : ''}
+
+      <div class="card mt-16 flex-between" onclick="navigate('request')" style="cursor:pointer;">
+        <div>
+          <div style="font-size:14px; font-weight:700; color:var(--kotak-blue);">Request Money via UPI</div>
+          <div style="font-size:12px; color:var(--text-muted);">Create or approve pending collect requests</div>
+        </div>
+        <span style="color:var(--kotak-red);">${iconSvg('chevron', 20)}</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderPayContactListHtml(list) {
+  if (!list.length) {
+    return `<div class="empty-state">${iconSvg('search', 40)}<h4>No contacts found</h4><p>Try another name or switch to UPI ID</p></div>`;
+  }
+  return list.map(c => `
+    <div class="tx-item" onclick="selectPayeeAndGo('${c.id}')">
+      <div class="avatar" style="background:${c.color};">${getInitials(c.name)}</div>
+      <div class="tx-meta">
+        <div class="tx-title">${escapeHtml(c.name)}</div>
+        <div class="tx-sub">${escapeHtml(c.phone)} &bull; ${escapeHtml(c.upi)}</div>
+      </div>
+      <span style="color:var(--text-muted);">${iconSvg('chevron', 18)}</span>
+    </div>
+  `).join('');
+}
+
+function renderPayContactList() {
+  const list = APP_STATE.contacts.filter(c =>
+    c.name.toLowerCase().includes(paySearchQuery.toLowerCase()) ||
+    c.phone.includes(paySearchQuery) ||
+    c.upi.toLowerCase().includes(paySearchQuery.toLowerCase())
+  );
+  const el = document.getElementById('pay-contact-list');
+  if (el) el.innerHTML = renderPayContactListHtml(list);
+}
+
+function verifyEnteredUpi() {
+  const inp = document.getElementById('upi-id-inp');
+  const status = document.getElementById('upi-verify-status');
+  const upi = (inp.value || '').trim();
+  if (!validateUpiId(upi)) {
+    inp.classList.add('input-error');
+    status.innerHTML = `<div class="error-text">Invalid UPI ID format (expected name@handle)</div>`;
+    verifiedUpiName = '';
+    return null;
+  }
+  inp.classList.remove('input-error');
+  const known = APP_STATE.contacts.find(c => c.upi.toLowerCase() === upi.toLowerCase());
+  const guessed = known ? known.name : upi.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, m => m.toUpperCase());
+  verifiedUpiName = guessed;
+  status.innerHTML = `<div class="verified-pill">&#10003; Verified: ${escapeHtml(guessed)}</div>`;
+  return guessed;
+}
+
+function proceedWithUpi() {
+  const upi = (document.getElementById('upi-id-inp').value || '').trim();
+  const name = verifyEnteredUpi();
+  if (!name) return;
+  APP_STATE.flow.payee = { name, upi, subtitle: upi, isBank: false };
+  APP_STATE.flow.amount = '';
+  APP_STATE.flow.note = '';
+  navigate('amount');
+}
+
+function proceedWithBank() {
+  const acc = (document.getElementById('bank-acc-inp').value || '').trim();
+  const ifsc = (document.getElementById('bank-ifsc-inp').value || '').trim().toUpperCase();
+  const name = (document.getElementById('bank-name-inp').value || '').trim();
+  const errEl = document.getElementById('bank-form-err');
+
+  if (!/^\d{9,18}$/.test(acc)) {
+    errEl.innerHTML = `<div class="error-text mb-12">Enter a valid 9–18 digit account number</div>`;
+    return;
+  }
+  if (!validateIFSC(ifsc)) {
+    errEl.innerHTML = `<div class="error-text mb-12">Invalid IFSC code (e.g. KKBK0000958)</div>`;
+    return;
+  }
+  if (name.length < 2) {
+    errEl.innerHTML = `<div class="error-text mb-12">Enter beneficiary full name</div>`;
+    return;
+  }
+  errEl.innerHTML = '';
+  APP_STATE.flow.payee = {
+    name,
+    upi: 'A/c ••••' + acc.slice(-4) + ' (' + ifsc + ')',
+    subtitle: 'IMPS Transfer • ' + ifsc,
+    isBank: true
+  };
+  APP_STATE.flow.amount = '';
+  APP_STATE.flow.note = '';
+  navigate('amount');
+}
+
+/* --- SCREEN 4B: AMOUNT SCREEN --- */
+function renderAmountScreen(host) {
+  const payee = APP_STATE.flow.payee || { name: 'Priya Nair', upi: 'priya.nair@kotak', subtitle: 'priya.nair@kotak' };
+  const selectedAcc = getAccount(APP_STATE.flow.selectedAccountId);
+
+  host.innerHTML = `
+    <div class="top-bar">
+      <button class="icon-btn" onclick="goBack()" aria-label="Back">${iconSvg('back', 20)}</button>
+      <h2 class="top-bar-title">Enter Amount</h2>
+      <div style="width:44px;"></div>
+    </div>
+
+    <div class="px">
+      <div class="card" style="display:flex; align-items:center; gap:12px;">
+        <div class="avatar" style="background:var(--kotak-blue);">${getInitials(payee.name)}</div>
+        <div style="min-width:0; flex:1;">
+          <div style="font-size:15px; font-weight:700;">Paying ${escapeHtml(payee.name)}</div>
+          <div style="font-size:12px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(payee.subtitle || payee.upi)}</div>
+        </div>
+      </div>
+
+      <div class="amount-hero">
+        <div style="font-size:12px; font-weight:600; color:var(--text-secondary);">AMOUNT</div>
+        <div class="amount-input-row">
+          <span class="rupee-prefix">₹</span>
+          <input id="pay-amount-inp" class="amount-big-input" type="number" inputmode="decimal" placeholder="0"
+                 value="${escapeHtml(APP_STATE.flow.amount)}" oninput="validatePayAmountLive()" />
+        </div>
+        <div id="amount-validation-msg" style="min-height:18px; font-size:12.5px; font-weight:600; color:var(--color-debit);"></div>
+
+        <div class="flex-center" style="gap:8px; margin-top:8px;">
+          ${[500, 1000, 2500, 5000].map(q => `
+            <button class="chip" onclick="setQuickAmount(${q})">+₹${q}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="field-group">
+          <label class="field-label">Add a Note (Optional)</label>
+          <input class="input" id="pay-note-inp" maxlength="40" placeholder="e.g. Dinner, Rent, Cab..." value="${escapeHtml(APP_STATE.flow.note)}" />
+        </div>
+
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label">Pay From Account</label>
+          <button class="input flex-between" style="cursor:pointer; text-align:left;" onclick="openAccountSelectorSheet()">
+            <span>
+              <strong>${escapeHtml(selectedAcc.name)}</strong><br/>
+              <span style="font-size:12px; color:var(--text-muted);">${selectedAcc.masked} &bull; Bal: ${formatINR(selectedAcc.balance)}</span>
+            </span>
+            <span>${iconSvg('chevron', 18)}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-16" style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-muted); padding:0 4px;">
+        <span>Remaining daily UPI limit: ${formatINR(Math.max(0, APP_STATE.dailyLimit - APP_STATE.spentToday), false)}</span>
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" ${APP_STATE.flow.simulateFailure ? 'checked' : ''} onchange="APP_STATE.flow.simulateFailure=this.checked" />
+          Simulate Fail
+        </label>
+      </div>
+
+      <div class="mt-16">
+        <button class="btn btn-primary btn-block" onclick="submitAmountToPin()">
+          Pay Safely
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function setQuickAmount(add) {
+  const inp = document.getElementById('pay-amount-inp');
+  const cur = parseFloat(inp.value) || 0;
+  inp.value = cur + add;
+  validatePayAmountLive();
+}
+
+function validatePayAmountLive() {
+  const inp = document.getElementById('pay-amount-inp');
+  const msg = document.getElementById('amount-validation-msg');
+  const val = parseFloat(inp.value);
+  const acc = getAccount(APP_STATE.flow.selectedAccountId);
+
+  if (!inp.value) { msg.textContent = ''; return false; }
+  if (isNaN(val) || val <= 0) {
+    msg.textContent = 'Enter an amount greater than ₹0';
+    return false;
+  }
+  if (val > acc.balance) {
+    msg.textContent = `Insufficient balance in ${acc.name} (${formatINR(acc.balance)})`;
+    return false;
+  }
+  if (APP_STATE.spentToday + val > APP_STATE.dailyLimit) {
+    msg.textContent = `Daily transaction limit (${formatINR(APP_STATE.dailyLimit, false)}) exceeded`;
+    return false;
+  }
+  msg.textContent = '';
+  return true;
+}
+
+function openAccountSelectorSheet() {
+  openSheet(`
+    <h3 style="margin:0 0 12px; color:var(--kotak-blue);">Select Bank Account</h3>
+    ${APP_STATE.accounts.map(a => `
+      <div class="card mb-12" style="padding:14px; cursor:pointer; border-color:${a.id === APP_STATE.flow.selectedAccountId ? 'var(--kotak-red)' : 'var(--border-color)'};"
+           onclick="APP_STATE.flow.selectedAccountId='${a.id}'; closeSheet(); renderCurrentRoute();">
+        <div class="flex-between">
+          <div>
+            <div style="font-weight:700; font-size:14px;">${escapeHtml(a.name)}</div>
+            <div style="font-size:12px; color:var(--text-muted);">${a.masked}</div>
+          </div>
+          <div style="font-weight:700; color:var(--kotak-blue);">${formatINR(a.balance)}</div>
+        </div>
+      </div>
+    `).join('')}
+  `);
+}
+
+function submitAmountToPin() {
+  const inp = document.getElementById('pay-amount-inp');
+  const val = parseFloat(inp.value);
+  if (!inp.value || isNaN(val) || val <= 0) {
+    document.getElementById('amount-validation-msg').textContent = 'Please enter a valid amount';
+    return;
+  }
+  if (!validatePayAmountLive()) return;
+  APP_STATE.flow.amount = String(val);
+  APP_STATE.flow.note = (document.getElementById('pay-note-inp').value || '').trim();
+  enteredUpiPin = '';
+  navigate('pin');
+}
+
+/* --- SCREEN 4C: ENTER UPI PIN --- */
+let enteredUpiPin = '';
+function renderPinScreen(host) {
+  const payee = APP_STATE.flow.payee || { name: 'Recipient' };
+  const acc = getAccount(APP_STATE.flow.selectedAccountId);
+
+  host.innerHTML = `
+    <div style="background:var(--kotak-blue); color:#fff; padding:14px 16px; display:flex; align-items:center; justify-content:space-between;">
+      <button class="icon-btn ghost" style="color:#fff;" onclick="goBack()">${iconSvg('back', 20)}</button>
+      <div style="text-align:center;">
+        <div style="font-size:12px; opacity:0.85;">${escapeHtml(acc.name)}</div>
+        <div style="font-size:13px; font-weight:700;">${acc.masked}</div>
+      </div>
+      <div style="background:#fff; color:var(--kotak-blue); font-size:11px; font-weight:800; padding:4px 8px; border-radius:6px;">UPI</div>
+    </div>
+
+    <div class="px mt-12">
+      <div class="card flex-between" style="padding:12px 14px;">
+        <span style="font-size:13px; color:var(--text-secondary);">Paying <strong>${escapeHtml(payee.name)}</strong></span>
+        <span style="font-size:16px; font-weight:700; color:var(--kotak-blue);">${formatINR(APP_STATE.flow.amount)}</span>
+      </div>
+
+      <div style="text-align:center; margin-top:26px;">
+        <div style="font-size:14px; font-weight:700; color:var(--text-primary);">ENTER 4–6 DIGIT UPI PIN</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Demo accepts any 4–6 digits (press ✓ to pay)</div>
+
+        <div class="pin-dots" id="upi-pin-dots">
+          ${[0,1,2,3,4,5].map(i => `<div class="pin-dot ${i < enteredUpiPin.length ? 'filled' : ''}"></div>`).join('')}
+        </div>
+      </div>
+
+      <div class="keypad">
+        ${[1,2,3,4,5,6,7,8,9].map(n => `<button class="key-btn" onclick="pressUpiPin('${n}')">${n}</button>`).join('')}
+        <button class="key-btn key-action" onclick="pressUpiPin('del')">⌫</button>
+        <button class="key-btn" onclick="pressUpiPin('0')">0</button>
+        <button class="key-btn key-submit" onclick="submitUpiPin()">✓</button>
+      </div>
+    </div>
+  `;
+}
+
+function pressUpiPin(val) {
+  if (val === 'del') {
+    enteredUpiPin = enteredUpiPin.slice(0, -1);
+  } else if (enteredUpiPin.length < 6) {
+    enteredUpiPin += val;
+  }
+  document.querySelectorAll('#upi-pin-dots .pin-dot').forEach((d, idx) => {
+    d.classList.toggle('filled', idx < enteredUpiPin.length);
+  });
+}
+
+function submitUpiPin() {
+  if (enteredUpiPin.length < 4) {
+    showToast('Enter at least 4 digits for UPI PIN', 'error');
+    return;
+  }
+  enteredUpiPin = '';
+  navigate('processing');
+}
+
+/* --- SCREEN 4D: PROCESSING & RESULT (SUCCESS / FAILURE) --- */
+function renderProcessingScreen(host) {
+  host.innerHTML = `
+    <div style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
+      <div class="spinner"></div>
+      <h3 style="margin:0 0 6px; font-family:var(--font-display); color:var(--kotak-blue);">Processing Payment...</h3>
+      <p style="margin:0; font-size:13px; color:var(--text-secondary);">
+        Securely connecting via NPCI UPI Rails
+      </p>
+    </div>
+  `;
+
+  setTimeout(() => {
+    if (APP_STATE.activeRoute !== 'processing') return;
+    const amt = parseFloat(APP_STATE.flow.amount) || 0;
+    const payee = APP_STATE.flow.payee || { name: 'Recipient', upi: 'payee@upi' };
+    const acc = getAccount(APP_STATE.flow.selectedAccountId);
+    const utr = generateUTR();
+    const now = new Date();
+    const timeStr = 'Today, ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    if (APP_STATE.flow.simulateFailure) {
+      APP_STATE.flow.simulateFailure = false;
+      APP_STATE.flow.lastResult = {
+        success: false,
+        amount: amt,
+        payee,
+        utr,
+        time: timeStr,
+        reason: 'Beneficiary bank server timed out (Demo Error U30). No money was debited.'
+      };
+    } else {
+      acc.balance = Math.max(0, +(acc.balance - amt).toFixed(2));
+      APP_STATE.spentToday += amt;
+
+      if (payee.creditCardId) {
+        const cc = APP_STATE.cards.find(c => c.id === payee.creditCardId);
+        if (cc) cc.outstanding = Math.max(0, cc.outstanding - amt);
+      }
+      if (payee.requestId) {
+        const req = APP_STATE.requests.find(r => r.id === payee.requestId);
+        if (req) req.status = 'APPROVED';
+      }
+
+      APP_STATE.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        title: payee.name,
+        upi: payee.upi,
+        type: 'debit',
+        category: payee.billCategory ? 'Bills' : 'Sent',
+        amount: amt,
+        dateGroup: 'Today',
+        time: timeStr,
+        utr,
+        accountId: acc.id,
+        note: APP_STATE.flow.note || (payee.billCategory ? payee.billCategory + ' Payment' : 'UPI Payment'),
+        status: 'SUCCESS',
+        disputed: false
+      });
+
+      APP_STATE.flow.lastResult = {
+        success: true,
+        amount: amt,
+        payee,
+        utr,
+        time: timeStr,
+        accountName: acc.name
+      };
+    }
+    navigate('result', true);
+  }, 1150);
+}
+
+function renderResultScreen(host) {
+  const res = APP_STATE.flow.lastResult;
+  if (!res) { navigate('home', true); return; }
+
+  host.innerHTML = `
+    <div style="padding:36px 20px 24px; text-align:center;">
+      ${res.success ? `
+        <div class="status-circle success">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path class="check-path" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <h2 style="margin:0; font-family:var(--font-display); color:var(--color-credit);">Payment Successful</h2>
+      ` : `
+        <div class="status-circle failure">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </div>
+        <h2 style="margin:0; font-family:var(--font-display); color:var(--color-debit);">Payment Failed</h2>
+      `}
+
+      <div style="font-family:var(--font-display); font-size:34px; font-weight:700; margin:12px 0 4px;">
+        ${formatINR(res.amount)}
+      </div>
+      <div style="font-size:14px; color:var(--text-secondary);">
+        ${res.success ? 'Paid to' : 'Attempted to'} <strong>${escapeHtml(res.payee.name)}</strong>
+      </div>
+
+      ${!res.success ? `
+        <div class="card mt-16" style="background:var(--color-debit-bg); border-color:rgba(217,48,37,0.25); color:var(--color-debit); font-size:13px; text-align:left;">
+          ${escapeHtml(res.reason)}
+        </div>
+      ` : ''}
+
+      <div class="card mt-20" style="text-align:left; font-size:13px;">
+        <div class="flex-between" style="padding:8px 0; border-bottom:1px solid var(--divider);">
+          <span style="color:var(--text-muted);">Payee ID</span>
+          <strong>${escapeHtml(res.payee.upi)}</strong>
+        </div>
+        <div class="flex-between" style="padding:8px 0; border-bottom:1px solid var(--divider);">
+          <span style="color:var(--text-muted);">UTR / Ref No.</span>
+          <strong>${res.utr}</strong>
+        </div>
+        <div class="flex-between" style="padding:8px 0;">
+          <span style="color:var(--text-muted);">Date &amp; Time</span>
+          <strong>${res.time}</strong>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:22px;">
+        ${res.success ? `
+          <button class="btn btn-outline" onclick="shareReceipt('${res.utr}')">Share Receipt</button>
+          <button class="btn btn-primary" onclick="APP_STATE.historyStack=[]; navigate('history', true)">View History</button>
+        ` : `
+          <button class="btn btn-outline" onclick="APP_STATE.historyStack=[]; navigate('home', true)">Home</button>
+          <button class="btn btn-primary" onclick="navigate('pin')">Retry Payment</button>
+        `}
+      </div>
+      <button class="link-btn mt-12" onclick="APP_STATE.historyStack=[]; navigate('home', true)">Done &bull; Back to Home</button>
+    </div>
+  `;
+}
+
+function shareReceipt(utr) {
+  showToast('Receipt shared (UTR: ' + utr + ')', 'success');
+}
+
+/* --- SCREEN 5: REQUEST MONEY --- */
+function renderRequestScreen(host) {
+  const incoming = APP_STATE.requests.filter(r => r.direction === 'incoming' && r.status === 'PENDING');
+  const allOther = APP_STATE.requests.filter(r => !(r.direction === 'incoming' && r.status === 'PENDING'));
+
+  host.innerHTML = `
+    <div class="top-bar">
+      <button class="icon-btn" onclick="goBack()" aria-label="Back">${iconSvg('back', 20)}</button>
+      <h2 class="top-bar-title">Request Money</h2>
+      <div style="width:44px;"></div>
+    </div>
+
+    <div class="px">
+      <div class="card">
+        <div style="font-size:14px; font-weight:700; color:var(--kotak-blue); margin-bottom:10px;">Create Collect Request</div>
+        <div class="field-group">
+          <label class="field-label">Payer UPI ID</label>
+          <input class="input" id="req-upi-inp" placeholder="e.g. rohan.mehta@okicici" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field-group">
+            <label class="field-label">Amount (₹)</label>
+            <input class="input" id="req-amt-inp" type="number" placeholder="500" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Note</label>
+            <input class="input" id="req-note-inp" placeholder="Lunch split" />
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="createMoneyRequest()">Send Request</button>
+      </div>
+
+      <div class="section-title-row" style="margin-left:0; margin-right:0;">
+        <h3 class="section-title">Pending Requests (${incoming.length})</h3>
+      </div>
+
+      ${incoming.length ? incoming.map(r => `
+        <div class="card mb-12">
+          <div class="flex-between">
+            <div class="flex-gap-12">
+              <div class="avatar avatar-sm" style="background:var(--kotak-blue);">${getInitials(r.fromName)}</div>
+              <div>
+                <div style="font-weight:700; font-size:14px;">${escapeHtml(r.fromName)}</div>
+                <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(r.upi)} &bull; ${r.time}</div>
+              </div>
+            </div>
+            <div style="font-weight:700; font-size:16px; color:var(--kotak-blue);">${formatINR(r.amount)}</div>
+          </div>
+          <div style="font-size:12.5px; color:var(--text-secondary); margin:8px 0 12px;">Note: ${escapeHtml(r.note)}</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <button class="btn btn-outline btn-sm" onclick="declineRequest('${r.id}')">Decline</button>
+            <button class="btn btn-primary btn-sm" onclick="approveRequest('${r.id}')">Approve &amp; Pay</button>
+          </div>
+        </div>
+      `).join('') : `<div class="card empty-state" style="padding:22px;"><p>No pending incoming requests</p></div>`}
+
+      ${allOther.length ? `
+        <div class="section-title-row" style="margin-left:0; margin-right:0;">
+          <h3 class="section-title">Sent &amp; Settled</h3>
+        </div>
+        <div class="card" style="padding:6px 14px;">
+          ${allOther.map(r => `
+            <div class="tx-item" style="cursor:default;">
+              <div class="tx-meta">
+                <div class="tx-title">${escapeHtml(r.fromName)} (${r.direction === 'outgoing' ? 'Requested' : r.status})</div>
+                <div class="tx-sub">${escapeHtml(r.note)} &bull; ${r.time}</div>
+              </div>
+              <div class="tx-amt">${formatINR(r.amount)}</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function createMoneyRequest() {
+  const upi = (document.getElementById('req-upi-inp').value || '').trim();
+  const amt = parseFloat(document.getElementById('req-amt-inp').value);
+  const note = (document.getElementById('req-note-inp').value || '').trim() || 'Payment request';
+  if (!validateUpiId(upi)) { showToast('Enter a valid UPI ID', 'error'); return; }
+  if (isNaN(amt) || amt <= 0) { showToast('Enter a valid amount', 'error'); return; }
+  const name = upi.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, m => m.toUpperCase());
+  APP_STATE.requests.unshift({
+    id: 'req_' + Date.now(), fromName: name, upi, amount: amt, note, direction: 'outgoing', status: 'PENDING', time: 'Just now'
+  });
+  showToast('Collect request sent to ' + upi, 'success');
+  renderCurrentRoute();
+}
+
+function approveRequest(id) {
+  const r = APP_STATE.requests.find(x => x.id === id);
+  if (!r) return;
+  APP_STATE.flow.payee = { name: r.fromName, upi: r.upi, subtitle: 'Collect Request • ' + r.upi, requestId: r.id };
+  APP_STATE.flow.amount = String(r.amount);
+  APP_STATE.flow.note = r.note;
+  enteredUpiPin = '';
+  navigate('pin');
+}
+
+function declineRequest(id) {
+  const r = APP_STATE.requests.find(x => x.id === id);
+  if (r) r.status = 'DECLINED';
+  showToast('Request declined', 'info');
+  renderCurrentRoute();
+}
+
+/* --- SCREEN 6: RECHARGE & BILL PAY --- */
+function openBillsCategory(cat) {
+  APP_STATE.flow.billCategory = cat;
+  navigate('bills');
+}
+
+function renderBillsScreen(host) {
+  const categories = ['Mobile', 'DTH', 'Electricity', 'Gas', 'FASTag', 'Broadband', 'Water', 'Credit Card'];
+  const activeCat = APP_STATE.flow.billCategory;
+
+  host.innerHTML = `
+    <div class="top-bar">
+      <button class="icon-btn" onclick="goBack()" aria-label="Back">${iconSvg('back', 20)}</button>
+      <h2 class="top-bar-title">Recharge &amp; Bill Pay</h2>
+      <div style="width:44px;"></div>
+    </div>
+
+    <div class="px">
+      <div class="cat-grid">
+        ${categories.map(c => `
+          <button class="cat-tile ${c === activeCat ? 'active' : ''}" onclick="APP_STATE.flow.billCategory='${c}'; renderCurrentRoute()">
+            <span>${c}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      ${activeCat === 'Mobile' ? `
+        <div class="card mt-16">
+          <div style="font-size:14px; font-weight:700; color:var(--kotak-blue); margin-bottom:10px;">Prepaid Mobile Recharge</div>
+          <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:10px;">
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label">Mobile Number</label>
+              <input class="input" id="mob-num-inp" value="${escapeHtml(APP_STATE.flow.mobileNumber)}" maxlength="10" oninput="APP_STATE.flow.mobileNumber=this.value" />
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label">Operator</label>
+              <select class="input" onchange="APP_STATE.flow.mobileOperator=this.value">
+                ${['Jio Prepaid', 'Airtel', 'Vi', 'BSNL'].map(op => `<option ${op === APP_STATE.flow.mobileOperator ? 'selected' : ''}>${op}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title-row" style="margin-left:0; margin-right:0;">
+          <h3 class="section-title">Recommended Plans</h3>
+        </div>
+        ${APP_STATE.rechargePlans.map(p => `
+          <div class="card mb-12 flex-between" style="cursor:pointer;" onclick="payRechargePlan(${p.price}, '${p.validity}')">
+            <div>
+              <div class="flex-gap-8">
+                <strong style="font-size:17px; color:var(--kotak-blue);">₹${p.price}</strong>
+                <span style="font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--kotak-red-soft); color:var(--kotak-red);">${p.tag}</span>
+              </div>
+              <div style="font-size:13px; font-weight:600; margin-top:4px;">${p.data} &bull; Validity: ${p.validity}</div>
+              <div style="font-size:12px; color:var(--text-muted);">${p.desc}</div>
+            </div>
+            <button class="btn btn-primary btn-sm">Select</button>
+          </div>
+        `).join('')}
+      ` : `
+        <div class="card mt-16">
+          <div style="font-size:14px; font-weight:700; color:var(--kotak-blue); margin-bottom:8px;">Pay ${activeCat} Bill</div>
+          <div class="field-group">
+            <label class="field-label">Consumer / Account ID</label>
+            <input class="input" id="custom-biller-id" placeholder="Enter ${activeCat} consumer number" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Bill Amount (₹)</label>
+            <input class="input" id="custom-biller-amt" type="number" placeholder="1000" />
+          </div>
+          <button class="btn btn-primary btn-block" onclick="payCustomBill('${activeCat}')">Proceed to Pay</button>
+        </div>
+      `}
+
+      <div class="section-title-row" style="margin-left:0; margin-right:0;">
+        <h3 class="section-title">Saved Billers &amp; Due Reminders</h3>
+      </div>
+      ${APP_STATE.billers.map(b => `
+        <div class="card mb-12 flex-between">
+          <div>
+            <div style="font-size:14px; font-weight:700;">${escapeHtml(b.name)}</div>
+            <div style="font-size:12px; color:var(--text-muted);">${b.category} &bull; ${b.consumerNo}</div>
+            <div style="font-size:11.5px; font-weight:600; color:var(--color-warning); margin-top:3px;">Due: ${b.dueDate}</div>
+          </div>
+          <button class="btn btn-soft btn-sm" onclick="paySavedBiller('${b.id}')">Pay ${formatINR(b.dueAmt, false)}</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function payRechargePlan(price, validity) {
+  const num = (APP_STATE.flow.mobileNumber || '').trim();
+  if (!/^\d{10}$/.test(num)) { showToast('Enter a valid 10-digit mobile number', 'error'); return; }
+  APP_STATE.flow.payee = {
+    name: `${APP_STATE.flow.mobileOperator} (${num})`,
+    upi: 'recharge@bharatbillpay',
+    subtitle: `Plan ₹${price} • ${validity}`,
+    billCategory: 'Mobile Recharge'
+  };
+  APP_STATE.flow.amount = String(price);
+  APP_STATE.flow.note = `Mobile recharge ${num}`;
+  enteredUpiPin = '';
+  navigate('pin');
+}
+
+function paySavedBiller(id) {
+  const b = APP_STATE.billers.find(x => x.id === id);
+  if (!b) return;
+  APP_STATE.flow.payee = {
+    name: b.name,
+    upi: b.consumerNo + '@bharatbillpay',
+    subtitle: `${b.category} • ${b.consumerNo}`,
+    billCategory: b.category
+  };
+  APP_STATE.flow.amount = String(b.dueAmt);
+  APP_STATE.flow.note = b.category + ' bill';
+  enteredUpiPin = '';
+  navigate('pin');
+}
+
+function payCustomBill(cat) {
+  const cid = (document.getElementById('custom-biller-id').value || '').trim();
+  const amt = parseFloat(document.getElementById('custom-biller-amt').value);
+  if (cid.length < 4) { showToast('Enter a valid consumer ID', 'error'); return; }
+  if (isNaN(amt) || amt <= 0) { showToast('Enter a valid bill amount', 'error'); return; }
+  APP_STATE.flow.payee = {
+    name: `${cat} Biller (${cid})`,
+    upi: cid + '@bharatbillpay',
+    subtitle: `${cat} • ${cid}`,
+    billCategory: cat
+  };
+  APP_STATE.flow.amount = String(amt);
+  APP_STATE.flow.note = `${cat} Bill`;
+  enteredUpiPin = '';
+  navigate('pin');
+}
+
+/* --- SCREEN 7: TRANSACTION HISTORY --- */
+function renderTxRowHtml(tx) {
+  const isCredit = tx.type === 'credit';
+  return `
+    <div class="tx-item" onclick="openTxDetails('${tx.id}')">
+      <div class="tx-icon" style="background:${isCredit ? 'var(--color-credit-bg)' : 'var(--kotak-blue-soft)'}; color:${isCredit ? 'var(--color-credit)' : 'var(--kotak-blue)'};">
+        ${isCredit ? '↙' : getInitials(tx.title)}
+      </div>
+      <div class="tx-meta">
+        <div class="tx-title">${escapeHtml(tx.title)} ${tx.disputed ? '<span style="font-size:10px;color:var(--color-warning);">(Disputed)</span>' : ''}</div>
+        <div class="tx-sub">${escapeHtml(tx.time)} &bull; ${escapeHtml(tx.category)}</div>
+      </div>
+      <div class="tx-amt ${isCredit ? 'amt-credit' : 'amt-debit'}">
+        ${isCredit ? '+' : '-'}${formatINR(tx.amount)}
+      </div>
+    </div>
+  `;
+}
+
+function renderHistoryScreen(host) {
+  const filters = ['All', 'Sent', 'Received', 'Bills'];
+  const activeFilter = APP_STATE.flow.txFilter;
+  const search = APP_STATE.flow.txSearch;
+
+  const filtered = APP_STATE.transactions.filter(tx => {
+    const matchFilter = activeFilter === 'All' || tx.category === activeFilter;
+    const matchSearch = !search ||
+      tx.title.toLowerCase().includes(search.toLowerCase()) ||
+      tx.utr.includes(search) ||
+      (tx.note || '').toLowerCase().includes(search.toLowerCase());
+    return matchFilter && matchSearch;
+  });
+
+  // Group by dateGroup
+  const groups = {};
+  filtered.forEach(tx => {
+    groups[tx.dateGroup] = groups[tx.dateGroup] || [];
+    groups[tx.dateGroup].push(tx);
+  });
+
+  host.innerHTML = `
+    <div class="top-bar">
+      <button class="icon-btn" onclick="goBack()" aria-label="Back">${iconSvg('back', 20)}</button>
+      <h2 class="top-bar-title">Transaction History</h2>
+      <div style="width:44px;"></div>
+    </div>
+
+    <div class="px">
+      <input class="input" placeholder="Search payee, UTR, or note..." value="${escapeHtml(search)}"
+             oninput="APP_STATE.flow.txSearch=this.value; renderHistoryListOnly()" />
+    </div>
+
+    <div class="chip-row mt-8">
+      ${filters.map(f => `
+        <button class="chip ${f === activeFilter ? 'active' : ''}" onclick="APP_STATE.flow.txFilter='${f}'; renderCurrentRoute()">${f}</button>
+      `).join('')}
+    </div>
+
+    <div class="px mt-12" id="history-list-container">
+      ${renderHistoryGroupsHtml(groups)}
+    </div>
+  `;
+}
+
+function renderHistoryGroupsHtml(groups) {
+  const keys = Object.keys(groups);
+  if (!keys.length) {
+    return `<div class="card empty-state">${iconSvg('search', 44)}<h4>No transactions match</h4><p>Try clearing filters or search keywords</p></div>`;
+  }
+  return keys.map(date => `
+    <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin:12px 2px 6px; text-transform:uppercase;">${escapeHtml(date)}</div>
+    <div class="card" style="padding:4px 16px;">
+      ${groups[date].map(tx => renderTxRowHtml(tx)).join('')}
+    </div>
+  `).join('');
+}
+
+function renderHistoryListOnly() {
+  const activeFilter = APP_STATE.flow.txFilter;
+  const search = APP_STATE.flow.txSearch;
+  const filtered = APP_STATE.transactions.filter(tx => {
+    const matchFilter = activeFilter === 'All' || tx.category === activeFilter;
+    const matchSearch = !search ||
+      tx.title.toLowerCase().includes(search.toLowerCase()) ||
+      tx.utr.includes(search) ||
+      (tx.note || '').toLowerCase().includes(search.toLowerCase());
+    return matchFilter && matchSearch;
+  });
+  const groups = {};
+  filtered.forEach(tx => {
+    groups[tx.dateGroup] = groups[tx.dateGroup] || [];
+    groups[tx.dateGroup].push(tx);
+  });
+  const el = document.getElementById('history-list-container');
+  if (el) el.innerHTML = renderHistoryGroupsHtml(groups);
+}
+
+function openTxDetails(id) {
+  const tx = APP_STATE.transactions.find(x => x.id === id);
+  if (!tx) return;
+  const acc = getAccount(tx.accountId);
+  openSheet(`
+    <div style="text-align:center; padding-bottom:12px; border-bottom:1px solid var(--divider);">
+      <div style="font-size:13px; color:var(--text-muted);">${tx.type === 'credit' ? 'Received from' : 'Paid to'}</div>
+      <h3 style="margin:4px 0;">${escapeHtml(tx.title)}</h3>
+      <div style="font-family:var(--font-display); font-size:28px; font-weight:700;" class="${tx.type === 'credit' ? 'amt-credit' : 'amt-debit'}">
+        ${tx.type === 'credit' ? '+' : '-'}${formatINR(tx.amount)}
+      </div>
+      <div style="font-size:12px; color:var(--color-credit); font-weight:600; margin-top:4px;">&#10003; ${tx.status}</div>
+    </div>
+    <div style="font-size:13px; margin:12px 0;">
+      <div class="flex-between" style="padding:6px 0;"><span style="color:var(--text-muted);">UPI / Mode</span><strong>${escapeHtml(tx.upi)}</strong></div>
+      <div class="flex-between" style="padding:6px 0;"><span style="color:var(--text-muted);">UTR / Ref</span><strong>${tx.utr}</strong></div>
+      <div class="flex-between" style="padding:6px 0;"><span style="color:var(--text-muted);">Time</span><strong>${escapeHtml(tx.time)}</strong></div>
+      <div class="flex-between" style="padding:6px 0;"><span style="color:var(--text-muted);">Account</span><strong>${escapeHtml(acc.masked)}</strong></div>
+      <div class="flex-between" style="padding:6px 0;"><span style="color:var(--text-muted);">Note</span><strong>${escapeHtml(tx.note || '—')}</strong></div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+      <button class="btn btn-outline btn-sm" onclick="raiseDispute('${tx.id}')" ${tx.disputed ? 'disabled' : ''}>
+        ${tx.disputed ? 'Dispute Raised' : 'Raise a Dispute'}
+      </button>
+      <button class="btn btn-primary btn-sm" onclick="closeSheet()">Close</button>
+    </div>
+  `);
+}
+
+function raiseDispute(id) {
+  const tx = APP_STATE.transactions.find(x => x.id === id);
+  if (!tx) return;
+  tx.disputed = true;
+  closeSheet();
+  showToast('Dispute ticket #KMB' + tx.utr.slice(-4) + ' raised', 'success');
+  if (APP_STATE.activeRoute === 'history' || APP_STATE.activeRoute === 'home') renderCurrentRoute();
+}
+
+/* --- SCREEN 8: CARDS --- */
+let showCardSecrets = false;
+function renderCardsScreen(host) {
+  const idx = APP_STATE.flow.selectedCardIdx;
+  const card = APP_STATE.cards[idx];
+  const fullNumber = card.kind === 'credit' ? '4381  5510  8824  9042' : '6521  9004  3312  4821';
+
+  host.innerHTML = `
+    <div class="top-bar">
+      <h2 class="top-bar-title">My Cards</h2>
+      <button class="link-btn" onclick="openRedeemPointsSheet(${idx})" style="font-size:12.5px; font-weight:700;">
+        ${card.rewardPoints.toLocaleString()} pts &bull; Redeem
+      </button>
+    </div>
+
+    <div class="px">
+      <div class="seg-tabs mb-12">
+        ${APP_STATE.cards.map((c, i) => `
+          <button class="seg-tab ${i === idx ? 'active' : ''}" onclick="APP_STATE.flow.selectedCardIdx=${i}; showCardSecrets=false; renderCurrentRoute()">
+            ${c.kind === 'credit' ? 'Credit Card' : 'Debit Card'}
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="bank-card-visual ${card.kind === 'credit' ? 'bank-card-credit' : 'bank-card-debit'} ${card.blocked ? 'blocked' : ''}">
+        <div class="flex-between">
+          <span style="font-size:13px; font-weight:700; opacity:0.95;">${escapeHtml(card.name)}</span>
+          <span style="font-family:var(--font-display); font-weight:800; font-size:16px;">${card.network}</span>
+        </div>
+        <div style="font-family:var(--font-display); font-size:18px; letter-spacing:1.4px; font-weight:600;">
+          ${showCardSecrets ? fullNumber : card.masked}
+        </div>
+        <div class="flex-between" style="font-size:12px;">
+          <div><div style="opacity:0.7; font-size:10px;">CARD HOLDER</div><strong>${escapeHtml(APP_STATE.user.name.toUpperCase())}</strong></div>
+          <div><div style="opacity:0.7; font-size:10px;">VALID THRU</div><strong>${card.expiry}</strong></div>
+          <div><div style="opacity:0.7; font-size:10px;">CVV</div><strong>${showCardSecrets ? card.cvv : '•••'}</strong></div>
+          <div><div style="opacity:0.7; font-size:10px;">STATUS</div><strong>${card.blocked ? 'BLOCKED' : 'ACTIVE'}</strong></div>
+        </div>
+      </div>
+
+      <div class="mt-8" style="text-align:right;">
+        <button class="link-btn" style="font-size:12.5px;" onclick="showCardSecrets=!showCardSecrets; renderCurrentRoute()">
+          ${showCardSecrets ? 'Hide Card Number & CVV' : 'View Card Number & CVV'}
+        </button>
+      </div>
+
+      ${card.kind === 'credit' ? `
+        <div class="card mt-8 flex-between">
+          <div>
+            <div style="font-size:12px; color:var(--text-muted);">Current Bill Outstanding</div>
+            <div style="font-size:20px; font-weight:700; color:var(--kotak-blue);">${formatINR(card.outstanding)}</div>
+            <div style="font-size:11.5px; color:var(--color-warning); font-weight:600;">Due on ${card.dueDate}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="payCreditCardBill('${card.id}')" ${card.outstanding <= 0 ? 'disabled' : ''}>
+            Pay Card Bill
+          </button>
+        </div>
+      ` : ''}
+
+      <div class="card mt-12">
+        <div class="flex-between" style="padding-bottom:12px; border-bottom:1px solid var(--divider);">
+          <div>
+            <div style="font-weight:700; font-size:14px;">Temporary Block Card</div>
+            <div style="font-size:12px; color:var(--text-muted);">Instantly freeze/unfreeze card usage</div>
+          </div>
+          <button class="switch ${card.blocked ? 'on' : ''}" onclick="toggleCardBlock(${idx})" aria-label="Block card toggle"></button>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div style="font-weight:700; font-size:14px; margin-bottom:10px;">Manage Card Limits</div>
+          ${['online', 'atm', 'contactless'].map(k => `
+            <div style="margin-bottom:10px;">
+              <div class="flex-between" style="font-size:12.5px;">
+                <span style="text-transform:capitalize;">${k} Spend Limit</span>
+                <strong id="card-limit-val-${k}">${formatINR(card.limits[k], false)}</strong>
+              </div>
+              <input type="range" class="styled-range" min="1000" max="${k === 'contactless' ? 10000 : 200000}" step="1000"
+                     value="${card.limits[k]}" oninput="updateCardLimit(${idx}, '${k}', this.value)" />
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="section-title-row" style="margin-left:0; margin-right:0;">
+        <h3 class="section-title">Recent Card Transactions</h3>
+      </div>
+      <div class="card" style="padding:4px 16px;">
+        ${card.txs.map(t => `
+          <div class="tx-item" style="cursor:default;">
+            <div class="tx-meta">
+              <div class="tx-title">${escapeHtml(t.title)}</div>
+              <div class="tx-sub">${t.time}</div>
+            </div>
+            <div class="tx-amt amt-debit">-${formatINR(t.amount)}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function toggleCardBlock(idx) {
+  const c = APP_STATE.cards[idx];
+  c.blocked = !c.blocked;
+  showToast(c.blocked ? 'Card temporarily blocked' : 'Card unblocked & active', c.blocked ? 'error' : 'success');
+  renderCurrentRoute();
+}
+
+function updateCardLimit(idx, key, val) {
+  const num = Number(val);
+  APP_STATE.cards[idx].limits[key] = num;
+  const el = document.getElementById('card-limit-val-' + key);
+  if (el) el.textContent = formatINR(num, false);
+}
+
+function openRedeemPointsSheet(idx) {
+  const card = APP_STATE.cards[idx];
+  const cashValue = Math.floor(card.rewardPoints * 0.25);
+  openSheet(`
+    <h3 style="margin:0 0 8px; color:var(--kotak-blue);">Redeem Reward Points</h3>
+    <p style="margin:0 0 14px; font-size:13px; color:var(--text-secondary);">
+      Available: <strong>${card.rewardPoints.toLocaleString()} points</strong> (Value: ${formatINR(cashValue, false)})
+    </p>
+    <button class="btn btn-primary btn-block" ${card.rewardPoints < 400 ? 'disabled' : ''} onclick="redeemPoints(${idx})">
+      Redeem 1,000 pts for ₹250 Statement Credit
+    </button>
+  `);
+}
+
+function redeemPoints(idx) {
+  const card = APP_STATE.cards[idx];
+  if (card.rewardPoints < 1000) {
+    showToast('Need at least 1,000 points to redeem', 'error');
+    return;
+  }
+  card.rewardPoints -= 1000;
+  if (card.kind === 'credit') card.outstanding = Math.max(0, card.outstanding - 250);
+  closeSheet();
+  showToast('Redeemed 1,000 pts for ₹250 credit!', 'success');
+  renderCurrentRoute();
+}
+
+function payCreditCardBill(cardId) {
+  const cc = APP_STATE.cards.find(c => c.id === cardId);
+  if (!cc || cc.outstanding <= 0) return;
+  APP_STATE.flow.payee = {
+    name: cc.name,
+    upi: 'kotakcards@billpay',
+    subtitle: cc.masked,
+    creditCardId: cc.id,
+    billCategory: 'Credit Card'
+  };
+  APP_STATE.flow.amount = String(cc.outstanding);
+  APP_STATE.flow.note = 'Credit card bill payment';
+  navigate('amount');
+}
+
+/* --- SCREEN 9: MONEY (BANKING HUB + CALCULATORS + CHARTS) --- */
+function renderMoneyScreen(host) {
+  // FD maturity calculation (quarterly compounding)
+  const P = APP_STATE.flow.fdAmount;
+  const nMonths = APP_STATE.flow.fdMonths;
+  const r = 0.074;
+  const fdMaturity = Math.round(P * Math.pow(1 + r / 4, 4 * (nMonths / 12)));
+
+  // EMI calculation
+  const L = APP_STATE.flow.emiLoanAmt;
+  const mr = (APP_STATE.flow.emiRate / 12) / 100;
+  const emiN = APP_STATE.flow.emiMonths;
+  const emiVal = Math.round((L * mr * Math.pow(1 + mr, emiN)) / (Math.pow(1 + mr, emiN) - 1));
+
+  host.innerHTML = `
+    <div class="top-bar">
+      <h2 class="top-bar-title">Money &amp; Wealth</h2>
+      <span style="font-size:12px; color:var(--text-muted); font-weight:600;">CRN ${APP_STATE.user.crn.split(' ')[1]}</span>
+    </div>
+
+    <div class="px">
+      <!-- Accounts Overview -->
+      <div class="card">
+        <div style="font-size:14px; font-weight:700; color:var(--kotak-blue); margin-bottom:10px;">Accounts Overview</div>
+        ${APP_STATE.accounts.map(a => `
+          <div style="padding:10px 0; border-bottom:1px solid var(--divider);" class="flex-between">
+            <div>
+              <div style="font-weight:600; font-size:13.5px;">${escapeHtml(a.name)}</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">${a.masked} &bull; ${a.ifsc}</div>
+            </div>
+            <div style="font-weight:700; color:var(--kotak-blue);">${formatINR(a.balance)}</div>
+          </div>
+        `).join('')}
+        <div class="flex-between mt-12" style="font-size:13px;">
+          <span style="color:var(--text-secondary);">Total Relationship Value</span>
+          <strong style="color:var(--color-credit); font-size:15px;">
+            ${formatINR(APP_STATE.accounts.reduce((s, a) => s + a.balance, 0) + APP_STATE.fds.reduce((s, f) => s + f.principal, 0))}
+          </strong>
+        </div>
+      </div>
+
+      <!-- Spending Insights Donut & Monthly Bars -->
+      <div class="card mt-16">
+        <div style="font-size:14px; font-weight:700; color:var(--kotak-blue); margin-bottom:12px;">Spending Insights (This Month)</div>
+        <div style="display:flex; align-items:center; gap:16px;">
+          <svg width="110" height="110" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="14" fill="none" stroke="var(--bg-input)" stroke-width="5"/>
+            <circle cx="18" cy="18" r="14" fill="none" stroke="#ED1C24" stroke-width="5" stroke-dasharray="42 58" stroke-dashoffset="25"/>
+            <circle cx="18" cy="18" r="14" fill="none" stroke="#003874" stroke-width="5" stroke-dasharray="33 67" stroke-dashoffset="-17"/>
+            <circle cx="18" cy="18" r="14" fill="none" stroke="#0F9D58" stroke-width="5" stroke-dasharray="25 75" stroke-dashoffset="-50"/>
+          </svg>
+          <div style="font-size:12.5px; display:flex; flex-direction:column; gap:6px; flex:1;">
+            <div class="flex-between"><span><span style="color:#ED1C24;">●</span> Shopping &amp; Food</span><strong>42%</strong></div>
+            <div class="flex-between"><span><span style="color:#003874;">●</span> Bills &amp; Utilities</span><strong>33%</strong></div>
+            <div class="flex-between"><span><span style="color:#0F9D58;">●</span> Transfers</span><strong>25%</strong></div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--divider);">
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Monthly Spend Trend (₹k)</div>
+          <svg width="100%" height="84" viewBox="0 0 280 84">
+            ${[
+              { m: 'Jul', h: 38 }, { m: 'Aug', h: 52 }, { m: 'Sep', h: 44 },
+              { m: 'Oct', h: 62 }, { m: 'Nov', h: 48 }, { m: 'Dec', h: 32, active: true }
+            ].map((b, i) => `
+              <rect x="${i * 46 + 10}" y="${64 - b.h}" width="24" height="${b.h}" rx="5" fill="${b.active ? '#ED1C24' : '#003874'}" opacity="${b.active ? '1' : '0.75'}"/>
+              <text x="${i * 46 + 22}" y="79" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">${b.m}</text>
+            `).join('')}
+          </svg>
+        </div>
+      </div>
+
+      <!-- FD Quick Open Calculator -->
+      <div class="card mt-16">
+        <div class="flex-between mb-12">
+          <div style="font-size:14px; font-weight:700; color:var(--kotak-blue);">Fixed Deposit (7.40% p.a.)</div>
+          <span style="font-size:12px; font-weight:700; color:var(--color-credit);">Active FDs: ${APP_STATE.fds.length}</span>
+        </div>
+        <div class="flex-between" style="font-size:12.5px;"><span>Deposit Amount</span><strong id="fd-amt-lbl">${formatINR(P, false)}</strong></div>
+        <input type="range" class="styled-range" min="10000" max="200000" step="5000" value="${P}"
+               oninput="updateFdCalc(Number(this.value), APP_STATE.flow.fdMonths)" />
+        <div class="flex-between mt-8" style="font-size:12.5px;"><span>Tenure</span><strong id="fd-mo-lbl">${nMonths} Months</strong></div>
+        <input type="range" class="styled-range" min="6" max="60" step="3" value="${nMonths}"
+               oninput="updateFdCalc(APP_STATE.flow.fdAmount, Number(this.value))" />
+        <div class="flex-between mt-12" style="padding:10px 12px; background:var(--bg-input); border-radius:10px;">
+          <span style="font-size:12.5px;">Estimated Maturity</span>
+          <strong id="fd-mat-lbl" style="font-size:16px; color:var(--kotak-blue);">${formatINR(fdMaturity, false)}</strong>
+        </div>
+        <button class="btn btn-primary btn-block mt-12" onclick="openQuickFd(APP_STATE.flow.fdAmount, APP_STATE.flow.fdMonths)">Open Instant FD</button>
+      </div>
+
+      <!-- Loans & EMI Calculator -->
+      <div class="card mt-16">
+        <div style="font-size:14px; font-weight:700; color:var(--kotak-blue); margin-bottom:10px;">Loans &amp; EMI Calculator</div>
+        <div class="flex-between" style="font-size:12.5px;"><span>Loan Amount</span><strong id="emi-amt-lbl">${formatINR(L, false)}</strong></div>
+        <input type="range" class="styled-range" min="50000" max="1500000" step="25000" value="${L}"
+               oninput="updateEmiCalc(Number(this.value), APP_STATE.flow.emiMonths)" />
+        <div class="flex-between mt-8" style="font-size:12.5px;"><span>Tenure</span><strong id="emi-mo-lbl">${emiN} Months @ ${APP_STATE.flow.emiRate}%</strong></div>
+        <input type="range" class="styled-range" min="6" max="60" step="6" value="${emiN}"
+               oninput="updateEmiCalc(APP_STATE.flow.emiLoanAmt, Number(this.value))" />
+        <div class="flex-between mt-12" style="padding:10px 12px; background:var(--kotak-blue-soft); border-radius:10px;">
+          <span style="font-size:12.5px;">Monthly EMI</span>
+          <strong id="emi-val-lbl" style="font-size:17px; color:var(--kotak-blue);">${formatINR(emiVal, false)}/mo</strong>
+        </div>
+      </div>
+
+      <!-- Mutual Funds & Insurance Cards -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;" class="mt-16">
+        <div class="card" style="cursor:pointer;" onclick="showToast('Kotak Mutual Funds SIP starts at ₹500/mo', 'info')">
+          <div style="font-size:11px; font-weight:700; color:var(--color-credit);">MUTUAL FUNDS</div>
+          <div style="font-size:14px; font-weight:700; margin:4px 0;">Kotak Flexicap</div>
+          <div style="font-size:12px; color:var(--text-muted);">18.4% 3Y CAGR</div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="showToast('Kotak Life Term Cover quote ready', 'info')">
+          <div style="font-size:11px; font-weight:700; color:var(--kotak-red);">INSURANCE</div>
+          <div style="font-size:14px; font-weight:700; margin:4px 0;">₹1 Cr Term Plan</div>
+          <div style="font-size:12px; color:var(--text-muted);">From ₹540/month</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function updateFdCalc(amt, months) {
+  APP_STATE.flow.fdAmount = amt;
+  APP_STATE.flow.fdMonths = months;
+  const mat = Math.round(amt * Math.pow(1 + 0.074 / 4, 4 * (months / 12)));
+  const aEl = document.getElementById('fd-amt-lbl');
+  const mEl = document.getElementById('fd-mo-lbl');
+  const rEl = document.getElementById('fd-mat-lbl');
+  if (aEl) aEl.textContent = formatINR(amt, false);
+  if (mEl) mEl.textContent = months + ' Months';
+  if (rEl) rEl.textContent = formatINR(mat, false);
+}
+
+function updateEmiCalc(loanAmt, months) {
+  APP_STATE.flow.emiLoanAmt = loanAmt;
+  APP_STATE.flow.emiMonths = months;
+  const mr = (APP_STATE.flow.emiRate / 12) / 100;
+  const emi = Math.round((loanAmt * mr * Math.pow(1 + mr, months)) / (Math.pow(1 + mr, months) - 1));
+  const aEl = document.getElementById('emi-amt-lbl');
+  const mEl = document.getElementById('emi-mo-lbl');
+  const vEl = document.getElementById('emi-val-lbl');
+  if (aEl) aEl.textContent = formatINR(loanAmt, false);
+  if (mEl) mEl.textContent = `${months} Months @ ${APP_STATE.flow.emiRate}%`;
+  if (vEl) vEl.textContent = formatINR(emi, false) + '/mo';
+}
+
+function openQuickFd(amt, months) {
+  const acc = APP_STATE.accounts[0];
+  if (amt > acc.balance) {
+    showToast('Insufficient savings balance for ₹' + amt + ' FD', 'error');
+    return;
+  }
+  acc.balance = +(acc.balance - amt).toFixed(2);
+  APP_STATE.fds.push({ id: 'fd_' + Date.now(), title: 'Instant FD', principal: amt, rate: 7.4, tenureMonths: months, maturityDate: 'Auto' });
+  showToast(`FD of ${formatINR(amt, false)} opened successfully!`, 'success');
+  renderCurrentRoute();
+}
+
+/* --- SCREEN 10: PROFILE & SETTINGS --- */
+function renderProfileScreen(host) {
+  const u = APP_STATE.user;
+  host.innerHTML = `
+    <div class="top-bar">
+      <h2 class="top-bar-title">${t('settings_title')}</h2>
+      <button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle theme">${iconSvg(APP_STATE.theme === 'dark' ? 'sun' : 'moon', 18)}</button>
+    </div>
+
+    <div class="px">
+      <div class="card flex-gap-12">
+        <div class="avatar avatar-lg" style="background:var(--kotak-red);">${u.initials}</div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:16px; font-weight:700;">${escapeHtml(u.name)}</div>
+          <div style="font-size:12.5px; color:var(--text-secondary);">${escapeHtml(u.phone)} &bull; ${u.crn}</div>
+          <div style="font-size:12px; color:var(--kotak-blue); font-weight:600; margin-top:2px;">${escapeHtml(u.primaryUpi)}</div>
+        </div>
+      </div>
+
+      <!-- Linked Bank Accounts -->
+      <div class="card mt-16">
+        <div class="flex-between mb-12">
+          <div style="font-size:14px; font-weight:700; color:var(--kotak-blue);">Linked Bank Accounts</div>
+          <button class="link-btn" style="font-size:12px;" onclick="showToast('All Kotak accounts synced via NPCI', 'info')">Sync</button>
+        </div>
+        ${APP_STATE.accounts.map(a => `
+          <div class="flex-between" style="padding:8px 0; border-bottom:1px solid var(--divider);">
+            <div>
+              <div style="font-size:13.5px; font-weight:600;">${escapeHtml(a.name)}</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">${a.masked} &bull; ${a.ifsc}</div>
+            </div>
+            ${a.isPrimary ? '<span style="font-size:11px;font-weight:700;color:var(--color-credit);background:var(--color-credit-bg);padding:3px 8px;border-radius:999px;">Primary</span>' : ''}
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- UPI ID Management -->
+      <div class="card mt-16">
+        <div style="font-size:14px; font-weight:700; color:var(--kotak-blue); margin-bottom:8px;">Manage UPI IDs</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+          ${u.upiIds.map(id => `
+            <button class="chip ${id === u.primaryUpi ? 'active' : ''}" onclick="APP_STATE.user.primaryUpi='${id}'; showToast('Primary UPI updated', 'success'); renderCurrentRoute()">
+              ${escapeHtml(id)} ${id === u.primaryUpi ? '✓' : ''}
+            </button>
+          `).join('')}
+        </div>
+        <button class="btn btn-outline btn-sm btn-block" onclick="openAddUpiSheet()">+ Create Custom UPI ID</button>
+      </div>
+
+      <!-- Security & Limits -->
+      <div class="card mt-16">
+        <div style="font-size:14px; font-weight:700; color:var(--kotak-blue); margin-bottom:10px;">Security &amp; Preferences</div>
+
+        <div class="flex-between" style="padding:10px 0; border-bottom:1px solid var(--divider); cursor:pointer;" onclick="openChangeMpinSheet()">
+          <div>
+            <div style="font-size:14px; font-weight:600;">Change Login MPIN</div>
+            <div style="font-size:12px; color:var(--text-muted);">Current MPIN: ${APP_STATE.mpin}</div>
+          </div>
+          ${iconSvg('chevron', 18)}
+        </div>
+
+        <div style="padding:12px 0; border-bottom:1px solid var(--divider);">
+          <div class="flex-between" style="font-size:14px; font-weight:600;">
+            <span>Daily UPI Transaction Limit</span>
+            <strong id="daily-limit-lbl" style="color:var(--kotak-blue);">${formatINR(APP_STATE.dailyLimit, false)}</strong>
+          </div>
+          <input type="range" class="styled-range mt-8" min="5000" max="100000" step="5000" value="${APP_STATE.dailyLimit}"
+                 oninput="APP_STATE.dailyLimit=Number(this.value); document.getElementById('daily-limit-lbl').textContent=formatINR(APP_STATE.dailyLimit, false);" />
+        </div>
+
+        <div class="flex-between" style="padding:10px 0; border-bottom:1px solid var(--divider);">
+          <div>
+            <div style="font-size:14px; font-weight:600;">Dark Mode</div>
+            <div style="font-size:12px; color:var(--text-muted);">Switch light / dark theme</div>
+          </div>
+          <button class="switch ${APP_STATE.theme === 'dark' ? 'on' : ''}" onclick="toggleTheme()"></button>
+        </div>
+
+        <div class="flex-between" style="padding:10px 0; border-bottom:1px solid var(--divider);">
+          <div>
+            <div style="font-size:14px; font-weight:600;">Language / भाषा</div>
+            <div style="font-size:12px; color:var(--text-muted);">English or Hindi UI labels</div>
+          </div>
+          <div class="seg-tabs" style="width:140px;">
+            <button class="seg-tab ${APP_STATE.language === 'en' ? 'active' : ''}" style="min-height:34px;font-size:12px;" onclick="setLang('en')">EN</button>
+            <button class="seg-tab ${APP_STATE.language === 'hi' ? 'active' : ''}" style="min-height:34px;font-size:12px;" onclick="setLang('hi')">हिन्दी</button>
+          </div>
+        </div>
+
+        <div class="flex-between" style="padding:10px 0; border-bottom:1px solid var(--divider);">
+          <div>
+            <div style="font-size:14px; font-weight:600;">UPI &amp; Bill Notifications</div>
+            <div style="font-size:12px; color:var(--text-muted);">Instant alerts on credit/debit</div>
+          </div>
+          <button class="switch ${u.notifPrefs.upiAlerts ? 'on' : ''}" onclick="APP_STATE.user.notifPrefs.upiAlerts=!APP_STATE.user.notifPrefs.upiAlerts; renderCurrentRoute()"></button>
+        </div>
+
+        <div class="flex-between" style="padding:10px 0;">
+          <div>
+            <div style="font-size:14px; font-weight:600;">Inactivity Auto-Lock</div>
+            <div style="font-size:12px; color:var(--text-muted);">Auto-locks after ${APP_STATE.autoLockSeconds}s idle</div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('autolock-overlay').classList.remove('hidden')">Lock Now</button>
+        </div>
+      </div>
+
+      <button class="btn btn-soft btn-block mt-16" onclick="logoutApp()">Logout</button>
+
+      <p style="text-align:center; font-size:11.5px; color:var(--text-muted); margin:16px 0 8px;">
+        ${t('demo_note')}
+      </p>
+    </div>
+  `;
+}
+
+function openAddUpiSheet() {
+  openSheet(`
+    <h3 style="margin:0 0 10px; color:var(--kotak-blue);">Create UPI ID</h3>
+    <div class="field-group">
+      <label class="field-label">Handle prefix</label>
+      <input class="input" id="new-upi-prefix" placeholder="e.g. aarav.pay" />
+    </div>
+    <button class="btn btn-primary btn-block" onclick="saveNewUpiId()">Add @kotak UPI ID</button>
+  `);
+}
+
+function saveNewUpiId() {
+  const prefix = (document.getElementById('new-upi-prefix').value || '').trim().toLowerCase();
+  if (!/^[a-z0-9._-]{3,}$/.test(prefix)) { showToast('Use at least 3 alphanumeric characters', 'error'); return; }
+  const full = prefix + '@kotak';
+  if (!APP_STATE.user.upiIds.includes(full)) APP_STATE.user.upiIds.push(full);
+  APP_STATE.user.primaryUpi = full;
+  closeSheet();
+  showToast('Added ' + full, 'success');
+  renderCurrentRoute();
+}
+
+function openChangeMpinSheet() {
+  openSheet(`
+    <h3 style="margin:0 0 10px; color:var(--kotak-blue);">Change MPIN</h3>
+    <div class="field-group">
+      <label class="field-label">New 4-Digit MPIN</label>
+      <input class="input" id="chg-mpin-inp" maxlength="4" inputmode="numeric" placeholder="4 digits" />
+    </div>
+    <button class="btn btn-primary btn-block" onclick="applyNewMpin()">Save MPIN</button>
+  `);
+}
+
+function applyNewMpin() {
+  const val = (document.getElementById('chg-mpin-inp').value || '').trim();
+  if (!/^\d{4}$/.test(val)) { showToast('MPIN must be 4 digits', 'error'); return; }
+  APP_STATE.mpin = val;
+  closeSheet();
+  showToast('MPIN changed to ' + val, 'success');
+  renderCurrentRoute();
+}
+
+function toggleTheme() {
+  APP_STATE.theme = APP_STATE.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', APP_STATE.theme);
+  renderCurrentRoute();
+}
+
+function setLang(lang) {
+  APP_STATE.language = lang;
+  renderCurrentRoute();
+}
+
+function logoutApp() {
+  APP_STATE.isAuthenticated = false;
+  APP_STATE.historyStack = [];
+  enteredMpin = '';
+  navigate('login', true);
+  showToast('Logged out safely', 'info');
+}
+
+/* ==========================================================================
+   SECTION 10: INACTIVITY AUTO-LOCK, CLOCK & BOOTSTRAP
+   ========================================================================== */
+let inactivityTimer = null;
+function resetInactivityTimer() {
+  clearTimeout(inactivityTimer);
+  if (!APP_STATE.isAuthenticated) return;
+  inactivityTimer = setTimeout(() => {
+    if (APP_STATE.isAuthenticated) {
+      document.getElementById('autolock-overlay').classList.remove('hidden');
+    }
+  }, APP_STATE.autoLockSeconds * 1000);
+}
+
+function unlockFromAutoLock() {
+  document.getElementById('autolock-overlay').classList.add('hidden');
+  APP_STATE.isAuthenticated = false;
+  enteredMpin = '';
+  navigate('login', true);
+}
+
+['click', 'touchstart', 'keydown', 'input'].forEach(evt => {
+  document.addEventListener(evt, resetInactivityTimer, { passive: true });
+});
+
+// Keyboard support for MPIN & UPI PIN screens on desktop
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('sheet-backdrop').classList.contains('open')) return;
+  if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+  if (APP_STATE.activeRoute === 'login') {
+    if (/^\d$/.test(e.key)) pressMpinKey(e.key);
+    else if (e.key === 'Backspace') pressMpinKey('del');
+  } else if (APP_STATE.activeRoute === 'pin') {
+    if (/^\d$/.test(e.key)) pressUpiPin(e.key);
+    else if (e.key === 'Backspace') pressUpiPin('del');
+    else if (e.key === 'Enter') submitUpiPin();
+  }
+});
+
+function updateStatusClock() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const el = document.getElementById('status-clock');
+  if (el) el.textContent = `${hh}:${mm}`;
+}
+
+// Bootstrap Application
+(function init() {
+  updateStatusClock();
+  setInterval(updateStatusClock, 30000);
+
+  // Start at login route behind splash
+  APP_STATE.activeRoute = 'login';
+  window.location.hash = '#/login';
+  renderCurrentRoute();
+
+  // Hide splash after logo animation
+  setTimeout(() => {
+    document.getElementById('splash-overlay').classList.add('hidden');
+  }, 1250);
+})();
+</script>
+</body>
+</html>
